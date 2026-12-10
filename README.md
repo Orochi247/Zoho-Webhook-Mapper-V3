@@ -13,6 +13,8 @@ Do not use a free-threaded Python build such as `python3.14t.exe`. Playwright ca
 
 1. Double-click **`START_HERE.bat`**.
 
+   On start it checks GitHub for a newer version and offers to update itself. Your `zoho_profile`, `runs`, and keys files are never touched by an update. Set `MAPPER_NO_UPDATE=1` to skip the check.
+
    That one file does everything: it selects standard Python (`py -3.13`, then `py -3.12`, then `py -3.11`), checks Playwright, installs or repairs `greenlet` + `playwright` only if needed, and starts the local webapp. Your browser opens `http://127.0.0.1:8765/`.
 
    The mapper uses your installed Chrome, so no Playwright Chromium download is needed.
@@ -49,7 +51,8 @@ START_HERE.bat diagnose
 
 | File | What it does |
 | --- | --- |
-| `START_HERE.bat` | The only launcher. Selects standard Python, sets up/repairs Playwright if needed, starts the webapp, and runs full diagnosis with `START_HERE.bat diagnose`. |
+| `START_HERE.bat` | The only launcher. Checks GitHub for updates, selects standard Python, sets up/repairs Playwright if needed, starts the webapp, and runs full diagnosis with `START_HERE.bat diagnose`. |
+| `VERSION` | Current app version. Bump this when publishing a fix so teammates are offered the update on next start. |
 | `mapper_webapp.py` | The local web page and server. Accepts the Integrate URL and keys file, runs the mapper, shows the live log, and provides setup/diagnosis helper modes for `START_HERE.bat`. |
 | `webhook_mapper.py` | The core mapper. Opens Zoho in Chrome with Playwright and rewrites webhook rows in keys-file order. |
 | `requirements.txt` | Python dependency list. It contains Playwright only; `START_HERE.bat` installs it when needed. |

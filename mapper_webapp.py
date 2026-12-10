@@ -22,6 +22,9 @@ import tempfile
 import threading
 import time
 import traceback
+import urllib.request
+import zipfile
+from io import BytesIO
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -34,6 +37,120 @@ RUNS_DIR = BASE_DIR / "runs"
 FAILED = BASE_DIR / "failed_rows.txt"
 EXTRA = BASE_DIR / "extra_rows.txt"
 DOWNLOADS = {"failed_rows.txt": FAILED, "extra_rows.txt": EXTRA}
+
+VERSION_FILE = BASE_DIR / "VERSION"
+UPDATE_VERSION_URL = (
+    "https://raw.githubusercontent.com/Orochi247/"
+    "Zoho-Webhook-Mapper-V3/main/VERSION")
+UPDATE_ZIP_URL = (
+    "https://codeload.github.com/Orochi247/"
+    "Zoho-Webhook-Mapper-V3/zip/refs/heads/main")
+# Only these app files are replaced by an update. User data such as
+# zoho_profile/, runs/, failed_rows.txt, extra_rows.txt and any local
+# keys files are never touched.
+UPDATE_FILES = {
+    "VERSION", "README.md", "requirements.txt", ".gitignore",
+    "mapper_webapp.py", "webhook_mapper.py",
+}
+UPDATE_PREFIXES = ("docs/", "examples/")
+
+
+def parse_version(text):
+    parts = []
+    for piece in str(text).strip().lstrip("v").split("."):
+        digits = "".join(ch for ch in piece if ch.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts) or (0,)
+
+
+def local_version():
+    try:
+        return VERSION_FILE.read_text(encoding="utf-8").strip() or "0"
+    except OSError:
+        return "0"
+
+
+def fetch_latest_version(timeout=6):
+    request = urllib.request.Request(
+        UPDATE_VERSION_URL, headers={"User-Agent": "ZohoWebhookMapper"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read().decode("utf-8", "replace").strip()
+
+
+def apply_update_zip(zip_bytes, base_dir=BASE_DIR):
+    """Replace allowlisted app files from a GitHub repo ZIP.
+
+    START_HERE.bat is staged as START_HERE.bat.new because Windows batch
+    files should not replace themselves while running; the launcher
+    swaps it in and restarts. Returns the list of updated paths.
+    """
+    updated = []
+    backup_dir = base_dir / "update_backup"
+    with zipfile.ZipFile(BytesIO(zip_bytes)) as archive:
+        for info in archive.infolist():
+            if info.is_dir():
+                continue
+            parts = Path(info.filename).parts
+            if len(parts) < 2:
+                continue
+            rel = "/".join(parts[1:])  # strip repo-branch folder
+            if rel != "START_HERE.bat" and rel not in UPDATE_FILES \
+                    and not rel.startswith(UPDATE_PREFIXES):
+                continue
+            data = archive.read(info)
+            if rel == "START_HERE.bat":
+                target = base_dir / "START_HERE.bat.new"
+            else:
+                target = base_dir / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target.exists() and rel != "START_HERE.bat":
+                backup = backup_dir / rel
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, backup)
+            target.write_bytes(data)
+            updated.append(rel)
+    return updated
+
+
+def check_for_update(prompt=input):
+    """Check GitHub for a newer VERSION; offer to install it.
+
+    Returns 0 always: update problems must never block starting the
+    mapper. Offline or declined simply continues with this version.
+    """
+    if os.environ.get("MAPPER_NO_UPDATE") == "1":
+        return 0
+    current = local_version()
+    try:
+        latest = fetch_latest_version()
+    except Exception:
+        print("Update check skipped (could not reach GitHub).")
+        return 0
+    if parse_version(latest) <= parse_version(current):
+        print(f"Zoho Webhook Mapper {current} is up to date.")
+        return 0
+    print(f"\nUpdate available: {current} -> {latest}")
+    try:
+        answer = prompt("Install the update now? [Y/n] ").strip().lower()
+    except EOFError:
+        answer = "n"
+    if answer not in ("", "y", "yes"):
+        print("Update skipped. Starting current version.")
+        return 0
+    print("Downloading update...")
+    try:
+        request = urllib.request.Request(
+            UPDATE_ZIP_URL, headers={"User-Agent": "ZohoWebhookMapper"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            zip_bytes = response.read()
+        updated = apply_update_zip(zip_bytes)
+    except Exception as exc:
+        print(f"Update failed ({exc}). Starting current version.")
+        return 0
+    print(f"Updated {len(updated)} file(s) to version {latest}.")
+    print("Your zoho_profile, runs and keys files were not touched.")
+    return 0
+
 
 
 def is_free_threading(executable=None, version=None, gil_enabled=None):
@@ -818,7 +935,12 @@ def main():
                         help="check/repair Playwright setup and exit")
     parser.add_argument("--diagnose", action="store_true",
                         help="setup plus full Chrome launch diagnosis")
+    parser.add_argument("--check-update", action="store_true",
+                        help="check GitHub for a newer version, offer "
+                             "to install it, then exit")
     args = parser.parse_args()
+    if args.check_update:
+        return check_for_update()
     if args.setup:
         return setup_environment()
     if args.diagnose:

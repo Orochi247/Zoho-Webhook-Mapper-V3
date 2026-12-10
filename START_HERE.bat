@@ -53,6 +53,20 @@ echo.
 
 if "%MODE%"=="diagnose" goto :diagnose
 
+rem Auto-update: check GitHub for a newer VERSION and offer to install.
+rem Offline or declined simply continues. Set MAPPER_NO_UPDATE=1 to skip.
+if not "%MAPPER_NO_UPDATE%"=="1" (
+    %PYCMD% -u mapper_webapp.py --check-update
+    if exist START_HERE.bat.new (
+        echo Applying launcher update and restarting...
+        copy /y START_HERE.bat.new START_HERE.bat >nul
+        del START_HERE.bat.new
+        call START_HERE.bat %*
+        exit /b %errorlevel%
+    )
+    echo.
+)
+
 rem Fast setup check: installs/repairs greenlet + playwright only if the
 rem Playwright import is missing or broken.
 %PYCMD% -u mapper_webapp.py --setup
