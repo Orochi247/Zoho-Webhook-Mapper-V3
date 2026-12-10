@@ -2,6 +2,7 @@
 
 This tool has two parts:
 
+- `START_HERE.bat` is the only launcher: it selects standard Python, checks/repairs Playwright setup, and starts the webapp.
 - `mapper_webapp.py` is the friendly local page you use in your browser.
 - `webhook_mapper.py` is the core mapper that controls Chrome through Playwright.
 
@@ -12,7 +13,7 @@ The webapp does not contain separate mapping logic. It starts the core mapper as
 ```text
 You
  |
- |  1. Double-click start_webapp.bat
+ |  1. Double-click START_HERE.bat (setup check, then webapp)
  v
 Local webapp on 127.0.0.1
  |

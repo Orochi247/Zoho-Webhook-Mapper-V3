@@ -9,13 +9,19 @@ Save manually in Zoho. No credentials are handled by this webapp.
 
 import argparse
 import codecs
+import importlib.metadata
 import json
 import os
+import platform
+import shutil
 import signal
+import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
+import traceback
 import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -52,86 +58,130 @@ FREE_THREADING_MESSAGE = (
     "free-threading Python when its driver starts (exit code "
     "3221225477 / -1073741819), even though the import succeeds. "
     "Close the webapp, install standard 64-bit Python 3.13 (not the "
-    "free-threaded build), run repair_playwright.bat to install "
-    "Playwright into that interpreter, then run start_webapp.bat again. "
-    "The batch scripts automatically prefer py -3.13, py -3.12, then "
-    "py -3.11; run py -0p to see installed Pythons.")
+    "free-threaded build), then double-click START_HERE.bat again. "
+    "It automatically prefers py -3.13, py -3.12, then py -3.11 and "
+    "sets up Playwright; run py -0p to see installed Pythons.")
 
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zoho Webhook Mapper</title>
 <style>
- body{font-family:system-ui,Segoe UI,Arial,sans-serif;margin:0;background:#f4f6f8;color:#17202a}
- main{max-width:920px;margin:28px auto;padding:0 18px 36px}
- .card{background:#fff;border:1px solid #d9e0e7;border-radius:14px;padding:22px;box-shadow:0 2px 12px #0001}
- h1{margin:0 0 6px;font-size:26px} p{color:#52616e} label{display:block;font-weight:650;margin:16px 0 6px}
- input[type=url],input[type=file],input[type=number]{width:100%;box-sizing:border-box;padding:11px;border:1px solid #b9c4cf;border-radius:8px;background:#fff}
- .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}.check{display:flex;gap:9px;align-items:center;margin-top:18px;font-weight:600}
- .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
- button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer;background:#1769d2;color:#fff}
- button.secondary{background:#e7edf3;color:#17202a} button.danger{background:#b42318}
- button:disabled{opacity:.45;cursor:not-allowed}
- #status{display:inline-block;padding:5px 10px;border-radius:999px;background:#e7edf3;font-weight:750;text-transform:capitalize}
- #message{min-height:22px;color:#b42318;font-weight:650}
- pre{height:360px;overflow:auto;background:#101820;color:#d7e3ee;border-radius:10px;padding:14px;white-space:pre-wrap;word-break:break-word}
- a{font-weight:700}.hint{font-size:14px}
- @media(max-width:640px){.row{grid-template-columns:1fr}}
-</style></head><body><main><section class="card">
-<h1>Zoho Webhook Mapper</h1>
-<p>Local only. Paste the form Integrate URL, choose keys.json, then start.
-Chrome will open Zoho; you click <b>Auto-Map Fields</b> and <b>Save</b> yourself.</p>
-<p>Status: <span id="status">idle</span> <span id="waiting"></span></p>
+:root{--bg:#f6f7f9;--card:#fff;--text:#14181d;--muted:#667085;--line:#e4e7ec;
+--blue:#175cd3;--blue-dark:#1849a9;--soft:#eef4ff;--danger:#b42318;--ok:#067647;--warn:#b54708}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);
+font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:34px 18px 44px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+h1{font-size:28px;line-height:1.15;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:7px 0 0}.card{background:var(--card);border:1px solid var(--line);
+border-radius:16px;padding:22px;box-shadow:0 8px 28px rgba(16,24,40,.06)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+background:#f2f4f7;color:#344054;font-size:13px;font-weight:700;text-transform:capitalize;white-space:nowrap}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:#98a2b3}
+.pill.running,.pill.waiting{background:var(--soft);color:var(--blue-dark)}
+.pill.running:before,.pill.waiting:before{background:var(--blue)}
+.pill.finished{background:#ecfdf3;color:var(--ok)}.pill.finished:before{background:var(--ok)}
+.pill.failed,.pill.stopped{background:#fef3f2;color:var(--danger)}
+.pill.failed:before,.pill.stopped:before{background:var(--danger)}
+label{display:block;font-weight:650;margin:18px 0 7px}label:first-child{margin-top:0}
+input[type=url],input[type=number]{width:100%;padding:12px 13px;border:1px solid #cfd4dc;
+border-radius:10px;background:#fff;color:var(--text);font:inherit;outline:none}
+input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(23,92,211,.14)}
+.drop{border:1.5px dashed #b8c2cc;border-radius:12px;padding:20px;text-align:center;
+background:#fcfcfd;cursor:pointer;transition:.15s}.drop:hover,.drop.drag{border-color:var(--blue);background:var(--soft)}
+.drop strong{display:block}.drop span{color:var(--muted);font-size:13px}
+.drop.has-file{border-style:solid;border-color:#a6f4c5;background:#f6fef9}
+details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:650;color:#344054}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.check{display:flex;align-items:center;gap:9px;margin-top:16px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+button{border:1px solid transparent;border-radius:10px;padding:11px 16px;font:inherit;
+font-weight:700;cursor:pointer;background:var(--blue);color:#fff;transition:.15s}
+button:hover:not(:disabled){background:var(--blue-dark)}button.secondary{background:#fff;color:#344054;border-color:#cfd4dc}
+button.secondary:hover:not(:disabled){background:#f9fafb}button.danger{background:#fff;color:var(--danger);border-color:#fecdca}
+button.danger:hover:not(:disabled){background:#fef3f2}button:disabled{opacity:.42;cursor:not-allowed}
+button.next{box-shadow:0 0 0 3px rgba(23,92,211,.18)}
+#message{min-height:22px;margin:14px 0 0;color:var(--danger);font-weight:650}
+#waiting{color:var(--muted);font-size:13px;margin-top:5px;text-align:right}
+.loghead{display:flex;align-items:center;justify-content:space-between;margin:24px 0 9px}
+.loghead h2{font-size:16px;margin:0}.auto{margin:0;display:flex;gap:7px;align-items:center;
+font-size:13px;color:var(--muted);font-weight:600}
+pre{height:340px;overflow:auto;margin:0;background:#101828;color:#d0d5dd;border-radius:12px;
+padding:15px;white-space:pre-wrap;word-break:break-word;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+#downloads a{color:var(--blue);font-weight:700}.hint{color:var(--muted);font-size:13px;margin:14px 0 0}
+@media(max-width:640px){main{padding-top:22px}.top{display:block}.pill{margin-top:14px}
+#waiting{text-align:left}.grid{grid-template-columns:1fr}.card{padding:18px}}
+</style></head><body><main>
+<div class="top"><div><h1>Zoho Webhook Mapper</h1>
+<p class="sub">Paste the Integrate URL, add keys.json, and map in order. You still click Auto-Map and Save in Zoho.</p></div>
+<div><span id="status" class="pill idle">idle</span><div id="waiting"></div></div></div>
+<section class="card">
 <label for="url">Zoho Integrate URL</label>
-<input id="url" type="url" placeholder="https://forms.zoho.com/.../integrate">
-<label for="keys">keys.json</label>
-<input id="keys" type="file" accept=".json,application/json">
-<div class="row"><div><label for="start">Start row (optional)</label>
-<input id="start" type="number" min="0" step="1" placeholder="0"></div>
-<div><label for="limit">Row limit (optional, test first)</label>
-<input id="limit" type="number" min="1" step="1" placeholder="All rows"></div></div>
-<label class="check"><input id="nostandard" type="checkbox"> No standard fields (--no-standard)</label>
+<input id="url" type="url" placeholder="https://forms.zoho.com/.../integrate" autocomplete="off">
+<label>Keys file</label>
+<div id="drop" class="drop" role="button" tabindex="0">
+<strong id="dropTitle">Drop keys.json here</strong><span id="dropHint">or click to choose a file</span></div>
+<input id="keys" type="file" accept=".json,application/json" hidden>
+<details><summary>Advanced</summary><div class="grid">
+<div><label for="start">Start row</label><input id="start" type="number" min="0" step="1" placeholder="0"></div>
+<div><label for="limit">Row limit</label><input id="limit" type="number" min="1" step="1" placeholder="All rows"></div></div>
+<label class="check"><input id="nostandard" type="checkbox"> No standard fields</label></details>
 <div class="actions">
 <button id="startBtn">Start mapper</button>
-<button id="automapBtn" class="secondary" disabled>Auto-Map done - continue</button>
-<button id="savedBtn" class="secondary" disabled>Saved - close</button>
-<button id="stopBtn" class="danger" disabled>Stop run</button>
-</div>
-<p id="message"></p>
-<p id="downloads"></p>
-<h2>Log</h2><pre id="log"></pre>
-<p class="hint">Tip: run with a small limit first, review Zoho, then run the full file.</p>
+<button id="automapBtn" class="secondary" disabled>Auto-Map done — continue</button>
+<button id="savedBtn" class="secondary" disabled>Saved — close</button>
+<button id="stopBtn" class="danger" disabled>Stop</button></div>
+<p id="message"></p><p id="downloads"></p>
+<div class="loghead"><h2>Live log</h2>
+<label class="auto"><input id="autoscroll" type="checkbox" checked> Auto-scroll</label></div>
+<pre id="log"></pre>
+<p class="hint">First run on a form? Set row limit to 5, review Zoho, then run the full file.</p>
 </section></main>
 <script>
-const $=id=>document.getElementById(id); let logOffset=0,state='idle';
+const $=id=>document.getElementById(id);
+let logOffset=0,state='idle',waitingFor='',selectedFile=null;
 async function api(path,opts){const r=await fetch(path,opts);let d={};try{d=await r.json()}catch(e){}
  if(!r.ok)throw new Error(d.error||('Request failed: '+r.status));return d}
-function setButtons(){const active=(state==='running'||state==='waiting');
+function setFile(file){selectedFile=file||null;const drop=$('drop');
+ drop.classList.toggle('has-file',!!file);
+ $('dropTitle').textContent=file?file.name:'Drop keys.json here';
+ $('dropHint').textContent=file?'Ready — click or drop to replace':'or click to choose a file'}
+$('drop').onclick=()=>$('keys').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('keys').click()}};
+$('keys').onchange=()=>setFile($('keys').files[0]);
+for(const ev of ['dragenter','dragover'])$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('drag')});
+for(const ev of ['dragleave','drop'])$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('drag')});
+$('drop').addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
+function setButtons(){const active=state==='running'||state==='waiting';
  $('startBtn').disabled=active;$('automapBtn').disabled=!active;
- $('savedBtn').disabled=!active;$('stopBtn').disabled=!active}
-async function poll(){try{const s=await api('/api/status');state=s.state;
- $('status').textContent=state;
- $('waiting').textContent=s.waiting_for?('— waiting: '+s.waiting_for):'';
+ $('savedBtn').disabled=!active;$('stopBtn').disabled=!active;
+ $('automapBtn').classList.toggle('next',waitingFor==='Auto-Map Fields');
+ $('savedBtn').classList.toggle('next',waitingFor==='manual Save')}
+async function poll(){try{const s=await api('/api/status');state=s.state;waitingFor=s.waiting_for||'';
+ const pill=$('status');pill.textContent=state;pill.className='pill '+state;
+ $('waiting').textContent=waitingFor?('Waiting: '+waitingFor):'';
  if(s.message)$('message').textContent=s.message;
  const l=await api('/api/log?offset='+logOffset);
  if(l.reset){$('log').textContent='';logOffset=0}
- if(l.text){$('log').textContent+=l.text;logOffset=l.next_offset;$('log').scrollTop=$('log').scrollHeight}
- const links=[];for(const name of s.downloads)links.push(`<a href="/download/${name}">${name}</a>`);
- $('downloads').innerHTML=links.length?('Downloads: '+links.join(' &nbsp; ')):'';
+ if(l.text){$('log').textContent+=l.text;logOffset=l.next_offset;
+  if($('autoscroll').checked)$('log').scrollTop=$('log').scrollHeight}
+ $('downloads').innerHTML=s.downloads.length?
+  'Downloads: '+s.downloads.map(n=>`<a href="/download/${n}">${n}</a>`).join(' &nbsp; '):'';
  setButtons()}catch(e){$('message').textContent=e.message}}
-$('startBtn').onclick=async()=>{$('message').textContent='';const f=$('keys').files[0];
- if(!f){$('message').textContent='Choose a keys.json file.';return}
- try{const text=await f.text();logOffset=0;$('log').textContent='';
- const body={url:$('url').value.trim(),keys_name:f.name,keys_text:text,
- start:$('start').value,limit:$('limit').value,no_standard:$('nostandard').checked};
- await api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+$('startBtn').onclick=async()=>{$('message').textContent='';
+ if(!selectedFile){$('message').textContent='Add a keys.json file.';return}
+ try{const text=await selectedFile.text();logOffset=0;$('log').textContent='';
+ await api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({url:$('url').value.trim(),keys_name:selectedFile.name,keys_text:text,
+ start:$('start').value,limit:$('limit').value,no_standard:$('nostandard').checked})});
  poll()}catch(e){$('message').textContent=e.message}};
 async function sendEnter(){try{$('message').textContent='';await api('/api/continue',{method:'POST'});poll()}
  catch(e){$('message').textContent=e.message}}
 $('automapBtn').onclick=sendEnter;$('savedBtn').onclick=sendEnter;
 $('stopBtn').onclick=async()=>{try{await api('/api/stop',{method:'POST'});poll()}
  catch(e){$('message').textContent=e.message}};
-poll();setInterval(poll,700);
+poll();setInterval(poll,500);
 </script></body></html>"""
 
 
@@ -237,10 +287,9 @@ class RunManager:
         if not preflight_ok:
             message = (
                 "Playwright/greenlet install is broken for this Python "
-                f"({sys.executable}). Close the webapp, run "
-                "repair_playwright.bat in this folder, then start the "
-                "webapp again. The webapp does not install packages "
-                "automatically.")
+                f"({sys.executable}). Close the webapp and double-click "
+                "START_HERE.bat again; it will repair the setup before "
+                "starting.")
             with self.lock:
                 self.state = "failed"
                 self.message = message
@@ -328,10 +377,10 @@ class RunManager:
                         "(0xC0000005 access violation) during browser "
                         "launch. First check for free-threading Python "
                         "(python3.14t.exe): run py -0p and use standard "
-                        "64-bit Python 3.13 via start_webapp.bat / "
-                        "repair_playwright.bat. Otherwise close Chrome, "
-                        "rename zoho_profile to zoho_profile_old, retry "
-                        "with limit 5, and run diagnose_playwright.bat.")
+                        "64-bit Python 3.13 via START_HERE.bat. Otherwise "
+                        "close Chrome, rename zoho_profile to "
+                        "zoho_profile_old, retry with limit 5, and run "
+                        "START_HERE.bat diagnose.")
         self._append_log(f"\n[webapp] Mapper exited with code {code}.\n")
         if crash and not self.stopped:
             self._append_log(
@@ -341,18 +390,17 @@ class RunManager:
                 "[webapp] 1. Check the Python build: python3.14t.exe / "
                 "free-threading Python crashes Playwright at driver "
                 "start. Run py -0p; install/use standard 64-bit "
-                "Python 3.13 (not free-threaded), run "
-                "repair_playwright.bat, then start_webapp.bat (they "
-                "prefer py -3.13, py -3.12, py -3.11).\n"
+                "Python 3.13 (not free-threaded), then double-click "
+                "START_HERE.bat (it prefers py -3.13, py -3.12, "
+                "py -3.11 and repairs setup).\n"
                 "[webapp] 2. Close all Chrome windows.\n"
                 "[webapp] 3. Rename the zoho_profile folder beside the "
                 "webapp to zoho_profile_old (do not delete it yet; you "
                 "will need to log in to Zoho again).\n"
                 "[webapp] 4. Retry the mapper with a row limit of 5.\n"
                 "[webapp] 5. If it still crashes, run "
-                "diagnose_playwright.bat in this folder and share its "
-                "whole output. The webapp does not delete profiles or "
-                "install packages automatically.\n")
+                "START_HERE.bat diagnose and share its whole output. "
+                "The webapp does not delete profiles automatically.\n")
 
     def continue_run(self):
         with self.lock:
@@ -529,11 +577,188 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json({"error": f"Webapp error: {exc}"}, 500)
 
 
+def _package_version(package):
+    try:
+        return importlib.metadata.version(package)
+    except Exception:
+        return "not found"
+
+
+def _print_python_info():
+    print("Python executable:", sys.executable)
+    print("Python version:", sys.version)
+    print("Architecture:", f"{struct.calcsize('P') * 8}bit", platform.machine())
+    print("Free-threading build:", is_free_threading())
+    print("playwright version:", _package_version("playwright"))
+    print("greenlet version:", _package_version("greenlet"))
+
+
+def _playwright_import_check():
+    code = ("from playwright.sync_api import sync_playwright; "
+            "print('Playwright import OK')")
+    try:
+        result = subprocess.run(
+            [sys.executable, "-c", code], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=60)
+    except Exception as exc:
+        return False, f"{type(exc).__name__}: {exc}"
+    return result.returncode == 0, (result.stdout + result.stderr).strip()
+
+
+def setup_environment():
+    """Check Playwright; install/repair it only when the import fails."""
+    print("Zoho Webhook Mapper setup")
+    _print_python_info()
+    if is_free_threading():
+        print("\nERROR: free-threading Python detected.")
+        print(FREE_THREADING_MESSAGE)
+        return 2
+    ok, detail = _playwright_import_check()
+    if ok:
+        print("Playwright import OK. Setup is ready.")
+        return 0
+    print("\nPlaywright import failed; repairing setup...")
+    if detail:
+        print("\n".join(detail.splitlines()[-8:]))
+    print("\nInstalling greenlet + playwright into this Python...")
+    print("This can take a minute. Do not close this window.\n")
+    try:
+        result = subprocess.run(
+            [sys.executable, "-m", "pip", "install", "--upgrade",
+             "--force-reinstall", "greenlet", "playwright"])
+    except Exception as exc:
+        print(f"FAILED: could not run pip: {type(exc).__name__}: {exc}")
+        return 1
+    if result.returncode != 0:
+        print("\nFAILED: pip could not install greenlet/playwright.")
+        print("If pip says there is no matching greenlet wheel, share "
+              "the Python version/architecture above plus the pip errors.")
+        return 1
+    ok, detail = _playwright_import_check()
+    if not ok:
+        print("\nFAILED: packages installed, but Playwright still does "
+              "not import.")
+        if detail:
+            print("\n".join(detail.splitlines()[-12:]))
+        print("Share this whole window output.")
+        return 1
+    print("Playwright import OK. Setup is ready.")
+    return 0
+
+
+def diagnose_environment():
+    """Full Playwright/Chrome launch diagnosis with a fresh profile."""
+    setup_rc = setup_environment()
+    if setup_rc != 0:
+        return setup_rc
+    print("\nPlaywright / Chrome launch diagnosis")
+    print("A Chrome window may open briefly with a fresh temporary "
+          "profile. Your zoho_profile folder is not touched.\n")
+    results = []
+
+    def report(step, ok, detail=""):
+        results.append(ok)
+        print(f"[{'PASS' if ok else 'FAIL'}] {step}"
+              + (f" - {detail}" if detail else ""), flush=True)
+
+    def skip(step, reason):
+        results.append(False)
+        print(f"[SKIP] {step} - {reason}", flush=True)
+
+    sync_playwright = None
+    playwright = None
+    context = None
+    profile_dir = None
+    try:
+        from playwright.sync_api import sync_playwright as imported
+        sync_playwright = imported
+        report("1. Import playwright.sync_api", True)
+    except Exception as exc:
+        report("1. Import playwright.sync_api", False,
+               f"{type(exc).__name__}: {exc}")
+        traceback.print_exc()
+    if sync_playwright is None:
+        skip("2. Start Playwright driver", "import failed")
+    else:
+        try:
+            playwright = sync_playwright().start()
+            report("2. Start Playwright driver", True)
+        except Exception as exc:
+            report("2. Start Playwright driver", False,
+                   f"{type(exc).__name__}: {exc}")
+            traceback.print_exc()
+    if playwright is None:
+        skip("3. Launch installed Chrome (fresh profile)",
+             "driver did not start")
+    else:
+        try:
+            profile_dir = tempfile.mkdtemp(
+                prefix="mapper-diagnose-profile-")
+            print("Temporary profile:", profile_dir, flush=True)
+            context = playwright.chromium.launch_persistent_context(
+                profile_dir, channel="chrome", headless=False)
+            report("3. Launch installed Chrome (fresh profile)", True)
+        except Exception as exc:
+            report("3. Launch installed Chrome (fresh profile)", False,
+                   f"{type(exc).__name__}: {exc}")
+            traceback.print_exc()
+    if context is None:
+        skip("4. Open about:blank", "Chrome did not launch")
+    else:
+        try:
+            page = context.pages[0] if context.pages else context.new_page()
+            page.goto("about:blank")
+            report("4. Open about:blank", True)
+        except Exception as exc:
+            report("4. Open about:blank", False,
+                   f"{type(exc).__name__}: {exc}")
+            traceback.print_exc()
+    close_errors = []
+    try:
+        if context is not None:
+            context.close()
+    except Exception as exc:
+        close_errors.append(f"context: {type(exc).__name__}: {exc}")
+    try:
+        if playwright is not None:
+            playwright.stop()
+    except Exception as exc:
+        close_errors.append(f"driver: {type(exc).__name__}: {exc}")
+    if context is None and playwright is None:
+        skip("5. Close Chrome and stop driver", "nothing was started")
+    elif close_errors:
+        report("5. Close Chrome and stop driver", False,
+               "; ".join(close_errors))
+    else:
+        report("5. Close Chrome and stop driver", True)
+    if profile_dir:
+        shutil.rmtree(profile_dir, ignore_errors=True)
+    print()
+    if all(results):
+        print("RESULT: All steps passed with a fresh profile.")
+        print("If the mapper still crashes, close Chrome, rename "
+              "zoho_profile to zoho_profile_old, then retry with "
+              "row limit 5. Do not delete the old profile yet.")
+        return 0
+    print("RESULT: A step failed above, even with a fresh profile.")
+    print("This points to the Playwright driver / installed Chrome, "
+          "not zoho_profile. Share this whole window output.")
+    return 1
+
+
 def main():
     parser = argparse.ArgumentParser(description="Local Zoho mapper webapp")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--setup", action="store_true",
+                        help="check/repair Playwright setup and exit")
+    parser.add_argument("--diagnose", action="store_true",
+                        help="setup plus full Chrome launch diagnosis")
     args = parser.parse_args()
+    if args.setup:
+        return setup_environment()
+    if args.diagnose:
+        return diagnose_environment()
     RUNS_DIR.mkdir(exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"
@@ -547,7 +772,8 @@ def main():
         print("\nStopping webapp...")
     finally:
         server.server_close()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
