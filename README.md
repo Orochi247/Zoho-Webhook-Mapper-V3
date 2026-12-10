@@ -7,7 +7,7 @@ Zoho Webhook Mapper V3 is a small local webapp for Windows that rewrites both si
 You need only:
 
 - Windows with Google Chrome installed
-- **Standard 64-bit Python 3.13** from python.org (standard 3.12 or 3.11 also works)
+- **[Download standard 64-bit Python 3.13](https://www.python.org/downloads/release/python-31317/)** from python.org — choose **Windows installer (64-bit)** on that page (standard 3.12 or 3.11 also works)
 
 Do not use a free-threaded Python build such as `python3.14t.exe`. Playwright can import on that build but crashes when its driver starts.
 
