@@ -56,6 +56,7 @@ START_HERE.bat diagnose
 | `examples/keys.example.json` | A tiny example keys file showing the expected format. |
 | `docs/HOW_IT_WORKS.md` | Plain-language explanation of the flow, standard fields, fast path, and row reports. |
 | `docs/TROUBLESHOOTING.md` | Fixes for Python, Playwright, greenlet, Chrome launch, and profile problems. |
+| `docs/GENERATE_KEYS_PROMPT.md` | Copy-paste 3-step AI prompt pack for generating a `keys.json` file from MLS PDFs and the Zoho builder print. |
 
 ## `keys.json` format
 
@@ -84,3 +85,4 @@ Row order in the file becomes row order in the Zoho webhook. Use the exact Zoho 
 
 - [How it works](docs/HOW_IT_WORKS.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Generate a keys.json file with an AI chat](docs/GENERATE_KEYS_PROMPT.md)
