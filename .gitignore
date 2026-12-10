@@ -1,0 +1,8 @@
+zoho_profile/
+runs/
+failed_rows.txt
+extra_rows.txt
+__pycache__/
+*.pyc
+mapper_error.log
+inspect.txt
