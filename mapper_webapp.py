@@ -215,26 +215,43 @@ font:700 12px/1 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-
 .pill.finished{color:var(--lime);border-color:rgba(163,230,53,.45)}.pill.finished:before{background:var(--lime);box-shadow:0 0 12px var(--lime)}
 .pill.failed,.pill.stopped{color:var(--danger);border-color:rgba(251,113,133,.5)}.pill.failed:before,.pill.stopped:before{background:var(--danger)}
 @keyframes pulse{50%{opacity:.35;transform:scale(.78)}}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
-.step{position:relative;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--muted);overflow:hidden}
-.step b{display:block;color:var(--text);font-size:13px}.step span{font-size:12px}
-.step:before{content:"";position:absolute;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,var(--cyan),var(--lime));transition:width .45s ease}
-.step.done{color:#cbd5e1}.step.done:before{width:100%}.step.active{border-color:rgba(34,211,238,.55);color:#d9f7ff}.step.active:before{width:55%}
-.progress{height:3px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:-12px 0 20px}
+.progress{height:4px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:0 0 20px}
 .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--lime));transition:width .5s ease}
+.flow{display:flex;flex-direction:column;gap:14px}
+.stepcard{position:relative;display:grid;grid-template-columns:52px 1fr;gap:16px;padding:20px;
+border:1px solid var(--line);border-radius:16px;background:var(--panel2);opacity:.72;
+transition:opacity .25s ease,border-color .25s ease,box-shadow .25s ease}
+.stepcard .num{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;
+border:2px solid var(--line);color:var(--muted);font:800 17px/1 ui-monospace,Consolas,monospace;background:rgba(0,0,0,.25)}
+.stepcard h2{margin:2px 0 4px;font-size:18px;letter-spacing:-.01em}
+.stepcard .how{color:var(--muted);margin:0 0 14px;max-width:680px}
+.stepcard .how b{color:#dbe4ec}
+.stepcard.active{opacity:1;border-color:rgba(34,211,238,.65);
+box-shadow:0 0 0 3px rgba(34,211,238,.12),0 14px 40px rgba(0,0,0,.35)}
+.stepcard.active .num{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 18px rgba(34,211,238,.45)}
+.stepcard.done{opacity:.92;border-color:rgba(163,230,53,.4)}
+.stepcard.done .num{border-color:var(--lime);color:#0b1206;background:var(--lime);box-shadow:0 0 14px rgba(163,230,53,.35)}
+.stepcard.hero{padding:26px 22px;border-color:rgba(34,211,238,.55);
+background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(167,139,250,.06) 55%,rgba(255,255,255,.03));
+box-shadow:0 0 0 3px rgba(34,211,238,.10),0 18px 50px rgba(0,0,0,.4)}
+.stepcard.hero h2{font-size:21px}
 label{display:block;font-weight:700;margin:18px 0 8px;color:#e6edf3}
-.field{position:relative}.field label{position:absolute;left:13px;top:13px;margin:0;color:var(--muted);
-font-size:14px;pointer-events:none;transition:.18s ease;background:transparent;padding:0 4px}
-.field input{width:100%;padding:15px 13px 11px;border:1px solid var(--line);border-radius:12px;
-background:rgba(0,0,0,.24);color:var(--text);font:inherit;outline:none}
-.field input::placeholder{color:transparent}
-.field input:focus,.field input:not(:placeholder-shown){border-color:rgba(34,211,238,.65)}
-.field input:focus+label,.field input:not(:placeholder-shown)+label{top:-8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);background:#10151d}
-.field:after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:2px;transform:scaleX(0);transform-origin:left;
-background:linear-gradient(90deg,var(--cyan),var(--violet));transition:transform .28s ease}
+.field{position:relative}
+.field label{position:absolute;left:16px;top:-9px;margin:0;padding:0 7px;background:#10151d;color:var(--cyan);
+font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
+.field input{width:100%;padding:20px 16px;border:2px solid rgba(34,211,238,.65);border-radius:14px;
+background:rgba(0,0,0,.38);color:var(--text);font:600 17px/1.35 ui-monospace,Consolas,monospace;outline:none;
+box-shadow:0 0 0 4px rgba(34,211,238,.13),0 0 34px rgba(34,211,238,.22),inset 0 0 24px rgba(34,211,238,.05)}
+.field input::placeholder{color:#5f7182;font-weight:500}
+.field input:focus{border-color:var(--cyan);
+box-shadow:0 0 0 5px rgba(34,211,238,.2),0 0 44px rgba(34,211,238,.38),inset 0 0 24px rgba(34,211,238,.07)}
+.field:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;transform:scaleX(0);transform-origin:left;
+background:linear-gradient(90deg,var(--cyan),var(--violet),var(--lime));transition:transform .28s ease;border-radius:99px}
 .field:focus-within:after{transform:scaleX(1)}
-.field.invalid input{border-color:var(--danger);animation:shake .28s ease}
+.field.invalid input{border-color:var(--danger);box-shadow:0 0 0 4px rgba(251,113,133,.16);animation:shake .28s ease}
 @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.urlhelp{color:var(--muted);font-size:13px;margin:12px 0 0}
+.urlhelp b{color:var(--cyan)}
 input[type=number]{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.24);color:var(--text);font:inherit;outline:none}
 input[type=number]:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(167,139,250,.16)}
 .drop{border:1.5px dashed rgba(255,255,255,.28);border-radius:14px;padding:22px;text-align:center;
@@ -243,23 +260,24 @@ background:rgba(255,255,255,.035);cursor:pointer;transition:.18s ease}
 .drop strong{display:block}.drop span{color:var(--muted);font-size:13px}
 .drop.has-file{border-style:solid;border-color:rgba(163,230,53,.65);background:rgba(163,230,53,.08)}
 .drop.invalid{border-color:var(--danger);animation:shake .28s ease}
-details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;font-weight:700;color:#cbd5e1}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .check{display:flex;align-items:center;gap:9px;margin-top:16px;font-weight:650;color:#dbe4ec}
 input[type=checkbox]{accent-color:var(--cyan);width:17px;height:17px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
 button{position:relative;overflow:hidden;border:1px solid transparent;border-radius:12px;padding:12px 17px;font:inherit;
 font-weight:800;cursor:pointer;background:linear-gradient(135deg,#0891b2,#2563eb);color:#fff;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+button.big{padding:15px 22px;font-size:16px;border-radius:14px}
 button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 28px rgba(34,211,238,.24)}
 button.secondary{background:rgba(255,255,255,.055);color:#e6edf3;border-color:var(--line)}
 button.secondary:hover:not(:disabled){border-color:rgba(34,211,238,.55);box-shadow:0 10px 28px rgba(0,0,0,.28)}
 button.danger{background:rgba(251,113,133,.08);color:var(--danger);border-color:rgba(251,113,133,.45)}
 button:disabled{opacity:.38;cursor:not-allowed}
-button.next{border-color:var(--lime);color:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.14),0 0 24px rgba(163,230,53,.14)}
+button.next{border-color:var(--lime);color:var(--lime);box-shadow:0 0 0 3px rgba(163,230,53,.16),0 0 28px rgba(163,230,53,.22)}
 button.running-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.28) 50%,transparent 80%);
 transform:translateX(-120%);animation:sweep 1.5s infinite}
 @keyframes sweep{to{transform:translateX(120%)}}
-#message{min-height:22px;margin:14px 0 0;color:var(--danger);font-weight:700}
+#message{min-height:22px;margin:16px 0 0;color:var(--danger);font-weight:700}
 #waiting{color:var(--muted);font-size:13px;margin-top:7px;text-align:right}
 .loghead{display:flex;align-items:center;justify-content:space-between;margin:24px 0 9px}
 .loghead h2{font-size:15px;margin:0;letter-spacing:.04em;text-transform:uppercase}
@@ -269,39 +287,69 @@ border-radius:14px;padding:15px;white-space:pre-wrap;word-break:break-word;
 font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;box-shadow:inset 0 0 36px rgba(34,211,238,.045)}
 #downloads a{color:var(--cyan);font-weight:800}.hint{color:var(--muted);font-size:13px;margin:14px 0 0}
 @media(max-width:680px){main{padding-top:24px}.top{display:block}.pill{margin-top:14px}#waiting{text-align:left}
-.steps{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.card{padding:18px}h1{font-size:27px}}
+.grid{grid-template-columns:1fr}.card{padding:18px}h1{font-size:27px}
+.stepcard{grid-template-columns:40px 1fr;gap:12px;padding:16px}.stepcard .num{width:36px;height:36px;font-size:15px}
+.field input{font-size:14px;padding:17px 13px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><main>
 <div class="top"><div><div class="eyebrow">Local telemetry · Zoho Forms</div><h1>Zoho Webhook Mapper</h1>
-<p class="sub">Paste the Integrate URL, add keys.json, and map in order. You still click Auto-Map and Save in Zoho.</p></div>
+<p class="sub">Follow the steps in order: paste the Integrate URL, add keys.json, start the mapper, click Auto-Map in Zoho, then come back here and continue. You still click Auto-Map and Save in Zoho yourself.</p></div>
 <div><span id="status" class="pill idle">idle</span><div id="waiting"></div></div></div>
 <section class="card">
-<div class="steps" aria-label="Mapper steps">
-<div class="step" id="stepUrl"><b>01 · URL</b><span>Integrate link</span></div>
-<div class="step" id="stepKeys"><b>02 · Keys</b><span>keys.json</span></div>
-<div class="step" id="stepRun"><b>03 · Run</b><span>Auto-Map in Zoho</span></div>
-<div class="step" id="stepReview"><b>04 · Review</b><span>Save in Zoho</span></div></div>
 <div class="progress"><i id="progressBar"></i></div>
+<div class="flow">
+
+<div class="stepcard hero" id="stepUrl"><div class="num">1</div><div>
+<h2>Paste the Zoho Integrate URL</h2>
+<p class="how">This is the page the mapper opens and rewrites. Copy it from Zoho first, then paste it here.</p>
 <div class="field"><input id="url" type="url" placeholder="https://forms.zoho.com/.../integrate" autocomplete="off">
 <label for="url">Zoho Integrate URL</label></div>
-<label>Keys file</label>
+<p class="urlhelp">Where to get it: open your form in <b>Zoho Forms</b> → <b>Integrate</b> tab → <b>Webhook</b>, then copy that page&rsquo;s URL from the browser address bar.</p>
+</div></div>
+
+<div class="stepcard" id="stepKeys"><div class="num">2</div><div>
+<h2>Add the keys JSON</h2>
+<p class="how">Drop the <b>keys.json</b> for this form — the parameter-name / Zoho-field pairs, in the order the output should follow.</p>
 <div id="drop" class="drop" role="button" tabindex="0">
 <strong id="dropTitle">Drop keys.json here</strong><span id="dropHint">or click to choose a file</span></div>
 <input id="keys" type="file" accept=".json,application/json" hidden>
+</div></div>
+
+<div class="stepcard" id="stepStart"><div class="num">3</div><div>
+<h2>Start the mapper</h2>
+<p class="how">A Chrome window opens on the Integrate page. Log in to Zoho there if it asks, and leave that window open.</p>
+<div class="actions"><button id="startBtn" class="big">Start mapper</button></div>
 <details><summary>Advanced</summary><div class="grid">
 <div><label for="start">Start row</label><input id="start" type="number" min="0" step="1" placeholder="0"></div>
 <div><label for="limit">Row limit</label><input id="limit" type="number" min="1" step="1" placeholder="All rows"></div></div>
 <label class="check"><input id="nostandard" type="checkbox"> No standard fields</label></details>
+</div></div>
+
+<div class="stepcard" id="stepAutomap"><div class="num">4</div><div>
+<h2>Click Auto-Map in Zoho</h2>
+<p class="how">Switch to the <b>Zoho window</b> that opened and click <b>Auto-Map Fields</b> on the webhook. Wait until Zoho finishes filling the rows.</p>
+</div></div>
+
+<div class="stepcard" id="stepContinue"><div class="num">5</div><div>
+<h2>Come back here and continue</h2>
+<p class="how">Return to this mapper page and click the button below. The mapper then rewrites every row from your keys.json, in order.</p>
+<div class="actions"><button id="automapBtn" class="secondary big" disabled>Auto-Map done — continue</button></div>
+</div></div>
+
+<div class="stepcard" id="stepReview"><div class="num">6</div><div>
+<h2>Review, then Save in Zoho</h2>
+<p class="how">When the log says it is done, check the rows in Zoho and click <b>Save</b> there yourself. Then close the run here.</p>
 <div class="actions">
-<button id="startBtn">Start mapper</button>
-<button id="automapBtn" class="secondary" disabled>Auto-Map done — continue</button>
-<button id="savedBtn" class="secondary" disabled>Saved — close</button>
+<button id="savedBtn" class="secondary big" disabled>Saved — close</button>
 <button id="stopBtn" class="danger" disabled>Stop</button></div>
+</div></div>
+
+</div>
 <p id="message"></p><p id="downloads"></p>
 <div class="loghead"><h2>Live log</h2>
 <label class="auto"><input id="autoscroll" type="checkbox" checked> Auto-scroll</label></div>
 <pre id="log"></pre>
-<p class="hint">First run on a form? Set row limit to 5, review Zoho, then run the full file.</p>
+<p class="hint">First run on a form? Set row limit to 5 in Advanced (step 3), review Zoho, then run the full file.</p>
 </section></main>
 <script>
 const $=id=>document.getElementById(id);
@@ -310,11 +358,18 @@ async function api(path,opts){const r=await fetch(path,opts);let d={};try{d=awai
  if(!r.ok)throw new Error(d.error||('Request failed: '+r.status));return d}
 function updateSteps(){const hasUrl=!!$('url').value.trim(),hasKeys=!!selectedFile;
  const active=state==='running'||state==='waiting',done=state==='finished';
- const marks=[hasUrl||active||done,hasKeys||active||done,active||done,done];
- ['stepUrl','stepKeys','stepRun','stepReview'].forEach((id,i)=>{
-  $(id).classList.toggle('done',marks[i]);
-  $(id).classList.toggle('active',!marks[i]&&marks.slice(0,i).every(Boolean))});
- $('progressBar').style.width=(marks.filter(Boolean).length*25)+'%';
+ const waitAutomap=waitingFor==='Auto-Map Fields',waitSave=waitingFor==='manual Save';
+ const marks=[
+  {done:hasUrl||active||done,active:!hasUrl&&!active&&!done},
+  {done:hasKeys||active||done,active:hasUrl&&!hasKeys&&!active&&!done},
+  {done:active||done,active:hasUrl&&hasKeys&&!active&&!done},
+  {done:waitSave||done,active:active&&!waitSave},
+  {done:waitSave||done,active:waitAutomap},
+  {done:done,active:waitSave}];
+ ['stepUrl','stepKeys','stepStart','stepAutomap','stepContinue','stepReview'].forEach((id,i)=>{
+  $(id).classList.toggle('done',marks[i].done&&!marks[i].active);
+  $(id).classList.toggle('active',marks[i].active)});
+ $('progressBar').style.width=(marks.filter(m=>m.done).length/6*100)+'%';
  $('startBtn').classList.toggle('running-fill',active)}
 function setFile(file){selectedFile=file||null;const drop=$('drop');
  drop.classList.toggle('has-file',!!file);drop.classList.remove('invalid');
@@ -345,9 +400,9 @@ async function poll(){try{const s=await api('/api/status');state=s.state;waiting
  setButtons()}catch(e){$('message').textContent=e.message}}
 $('startBtn').onclick=async()=>{$('message').textContent='';
  if(!$('url').value.trim()){$('url').closest('.field').classList.add('invalid');
-  $('message').textContent='Paste the Zoho Integrate URL.';$('url').focus();return}
+  $('message').textContent='Step 1: paste the Zoho Integrate URL.';$('url').focus();return}
  if(!selectedFile){$('drop').classList.add('invalid');
-  $('message').textContent='Add a keys.json file.';return}
+  $('message').textContent='Step 2: add a keys.json file.';return}
  try{const text=await selectedFile.text();logOffset=0;$('log').textContent='';
  await api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({url:$('url').value.trim(),keys_name:selectedFile.name,keys_text:text,
