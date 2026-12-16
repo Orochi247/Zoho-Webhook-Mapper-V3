@@ -501,4 +501,12 @@ $('automapBtn').onclick=sendEnter;$('savedBtn').onclick=sendEnter;
 $('stopBtn').onclick=async()=>{try{await api('/api/stop',{method:'POST'});poll()}
  catch(e){$('message').textContent=e.message}};
 updateSteps();poll();setInterval(poll,500);
+/* auto-refresh when index.html is edited on disk (design work) */
+let pageVersion=null;
+async function checkPageVersion(){try{const r=await fetch('/api/page-version');
+ const d=await r.json();
+ if(pageVersion===null){pageVersion=d.version;return}
+ if(d.version!==pageVersion&&state!=='running'&&state!=='waiting')location.reload();
+ }catch(e){}}
+checkPageVersion();setInterval(checkPageVersion,800);
 </script></body></html>

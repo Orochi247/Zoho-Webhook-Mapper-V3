@@ -541,6 +541,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
+        elif parsed.path == "/api/page-version":
+            try:
+                st = PAGE_FILE.stat()
+                version = f"{st.st_mtime_ns}-{st.st_size}"
+            except OSError:
+                version = "missing"
+            self.send_json({"version": version})
         elif parsed.path == "/api/status":
             self.send_json(MANAGER.snapshot())
         elif parsed.path == "/api/log":
