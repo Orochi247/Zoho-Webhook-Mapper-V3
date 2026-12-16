@@ -180,6 +180,54 @@ FREE_THREADING_MESSAGE = (
     "sets up Playwright; run py -0p to see installed Pythons.")
 
 PAGE_FILE = BASE_DIR / "index.html"
+REPO_RAW = ("https://raw.githubusercontent.com/Orochi247/"
+            "Zoho-Webhook-Mapper-V3/main/")
+REPO_TREE_URL = ("https://api.github.com/repos/Orochi247/"
+                 "Zoho-Webhook-Mapper-V3/git/trees/main?recursive=1")
+# Never self-heal user data, even if a path like it appears in the repo.
+HEAL_EXCLUDE_PREFIXES = ("zoho_profile/", "runs/", "update_backup/", ".git/")
+HEAL_EXCLUDE_FILES = {"failed_rows.txt", "extra_rows.txt", "keys.json"}
+
+
+def _fetch(url, timeout=30):
+    request = urllib.request.Request(
+        url, headers={"User-Agent": "Zoho-Webhook-Mapper-V3"})
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return response.read()
+
+
+def ensure_app_files():
+    """Download any missing app file from GitHub; never overwrite.
+
+    Older auto-updaters only replace files they already know about, so
+    a newly added file (index.html in 3.5.0, anything added later)
+    never arrives on an old install. Ask GitHub for the repo file
+    list and fetch whatever is missing locally, so nobody has to
+    re-download the repo. Existing files, including design edits to
+    index.html, are left untouched. Offline: silently continue.
+    """
+    try:
+        tree = json.loads(_fetch(REPO_TREE_URL, timeout=15))
+        paths = [item["path"] for item in tree.get("tree", [])
+                 if item.get("type") == "blob"]
+    except Exception as exc:
+        print(f"[webapp] Self-heal check skipped: {exc}")
+        return
+    # index.html first: the page cannot render without it.
+    paths.sort(key=lambda rel: rel != "index.html")
+    for rel in paths:
+        if rel in HEAL_EXCLUDE_FILES or rel.startswith(HEAL_EXCLUDE_PREFIXES):
+            continue
+        target = BASE_DIR / rel
+        if target.exists():
+            continue
+        try:
+            data = _fetch(REPO_RAW + rel)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            print(f"[webapp] Downloaded missing {rel} from GitHub.", flush=True)
+        except Exception as exc:
+            print(f"[webapp] Could not download {rel}: {exc}", flush=True)
 
 
 def load_page():
@@ -189,6 +237,8 @@ def load_page():
     no server restart. Element IDs in index.html are the contract with
     the JavaScript/API below; renaming them breaks the page.
     """
+    if not PAGE_FILE.exists():
+        ensure_app_files()
     try:
         return PAGE_FILE.read_text(encoding="utf-8")
     except OSError as exc:
@@ -783,6 +833,7 @@ def main():
         return setup_environment()
     if args.diagnose:
         return diagnose_environment()
+    threading.Thread(target=ensure_app_files, daemon=True).start()
     RUNS_DIR.mkdir(exist_ok=True)
     server = ThreadingHTTPServer(("127.0.0.1", args.port), Handler)
     url = f"http://127.0.0.1:{args.port}/"
