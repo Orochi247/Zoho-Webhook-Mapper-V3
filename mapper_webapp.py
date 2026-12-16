@@ -185,7 +185,7 @@ PAGE = r"""<!doctype html>
 <title>Zoho Webhook Mapper</title>
 <script>(function(){try{var t=localStorage.getItem('mapper-theme');
 if(t!=='light'&&t!=='dark')t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}})();</script>
+document.documentElement.dataset.theme=t;var b=localStorage.getItem('mapper-bg');document.documentElement.dataset.bg=b||'grid'}catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.bg='grid'}})();</script>
 <style>
 :root{--bg:#F6F9FC;--panel:#FFFFFF;--ink:#17212B;--muted:#5E6B76;--line:#D7E3EE;
 --accent:#F26522;--brand:#0B5FA5;--navy:#062B45;--sky:#2FA9E0;--pale:#EAF4FC;
@@ -197,6 +197,89 @@ html[data-theme="dark"]{--bg:#041E30;--panel:#0A2E47;--ink:#EAF4FC;--muted:#A9C2
 *{box-sizing:border-box;border-radius:0}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);
 font:14px/1.55 var(--mono);transition:background-color .25s ease,color .25s ease}
+/* futuristic background: blueprint grid, corner glows, HUD rings, scan sweep */
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+background:
+radial-gradient(620px 420px at 12% -6%,rgba(47,169,224,.20),transparent 65%),
+radial-gradient(560px 400px at 96% 8%,rgba(242,101,34,.14),transparent 65%),
+radial-gradient(700px 520px at 50% 115%,rgba(11,95,165,.16),transparent 65%),
+linear-gradient(var(--line) 1px,transparent 1px),
+linear-gradient(90deg,var(--line) 1px,transparent 1px);
+background-size:auto,auto,auto,44px 44px,44px 44px;opacity:.55;
+animation:gridDrift 26s linear infinite}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:
+radial-gradient(circle at 88% 22%,transparent 118px,rgba(47,169,224,.35) 119px,transparent 120px),
+radial-gradient(circle at 88% 22%,transparent 168px,rgba(242,101,34,.28) 169px,transparent 170px),
+radial-gradient(circle at 6% 82%,transparent 88px,rgba(47,169,224,.30) 89px,transparent 90px),
+linear-gradient(180deg,transparent 0,rgba(47,169,224,.10) 50%,transparent 100%);
+background-size:auto,auto,auto,100% 240px;background-repeat:no-repeat;
+animation:scanSweep 9s ease-in-out infinite alternate}
+@keyframes gridDrift{to{background-position:0 0,0 0,0 0,44px 44px,44px 44px}}
+@keyframes scanSweep{from{background-position:0 0,0 0,0 0,0 -240px}
+to{background-position:0 0,0 0,0 0,0 calc(100vh + 240px)}}
+main{position:relative}
+/* background variants, chosen next to the theme toggle; Grid HUD is default */
+html[data-bg="circuit"] body::before{background:
+radial-gradient(circle,rgba(47,169,224,.55) 2px,transparent 3px),
+radial-gradient(circle,rgba(242,101,34,.5) 2px,transparent 3px),
+linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+background-size:132px 132px,196px 196px,66px 66px,66px 66px;background-position:0 0,66px 66px,0 0,0 0;opacity:.7;animation:none}
+html[data-bg="circuit"] body::after{background:radial-gradient(560px 380px at 90% 0,rgba(47,169,224,.18),transparent 65%);animation:none}
+html[data-bg="stars"] body::before{background:
+radial-gradient(circle,rgba(47,169,224,.8) 1.5px,transparent 2.5px),
+radial-gradient(circle,rgba(242,101,34,.7) 1.5px,transparent 2.5px),
+radial-gradient(circle,var(--muted) 1px,transparent 2px),
+radial-gradient(700px 460px at 50% -10%,rgba(11,95,165,.22),transparent 65%);
+background-size:180px 180px,260px 260px,120px 120px,auto;opacity:.8;animation:gridDrift 40s linear infinite}
+html[data-bg="stars"] body::after{background:none;animation:none}
+html[data-bg="aurora"] body::before{background:
+radial-gradient(900px 340px at 15% -5%,rgba(47,169,224,.35),transparent 65%),
+radial-gradient(800px 320px at 85% 5%,rgba(242,101,34,.25),transparent 65%),
+radial-gradient(900px 420px at 50% 110%,rgba(11,95,165,.30),transparent 65%);
+background-size:auto;opacity:.9;animation:auroraMove 12s ease-in-out infinite alternate}
+html[data-bg="aurora"] body::after{background:none;animation:none}
+@keyframes auroraMove{from{transform:translateX(-2%) scale(1)}to{transform:translateX(2%) scale(1.06)}}
+html[data-bg="hex"] body::before{background:
+radial-gradient(circle at 50% 50%,transparent 26px,rgba(47,169,224,.35) 27px,transparent 28px),
+radial-gradient(circle at 50% 50%,transparent 26px,rgba(242,101,34,.25) 27px,transparent 28px);
+background-size:64px 110px,64px 110px;background-position:0 0,32px 55px;opacity:.55;animation:none}
+html[data-bg="hex"] body::after{background:radial-gradient(620px 420px at 100% 0,rgba(242,101,34,.14),transparent 65%);animation:none}
+html[data-bg="dots"] body::before{background:
+radial-gradient(circle,var(--line) 1.5px,transparent 2px),
+radial-gradient(620px 420px at 12% -6%,rgba(47,169,224,.18),transparent 65%);
+background-size:26px 26px,auto;opacity:.8;animation:none}
+html[data-bg="dots"] body::after{background:none;animation:none}
+html[data-bg="stripes"] body::before{background:
+repeating-linear-gradient(45deg,var(--line) 0 1px,transparent 1px 26px),
+radial-gradient(620px 420px at 96% 0,rgba(242,101,34,.16),transparent 65%);
+background-size:auto;opacity:.55;animation:stripeMove 18s linear infinite}
+html[data-bg="stripes"] body::after{background:none;animation:none}
+@keyframes stripeMove{to{background-position:73px 0,0 0}}
+html[data-bg="cyber"] body::before{background:
+radial-gradient(640px 420px at 8% -8%,rgba(255,0,200,.28),transparent 65%),
+radial-gradient(640px 420px at 98% 4%,rgba(0,240,255,.28),transparent 65%),
+radial-gradient(760px 480px at 50% 118%,rgba(255,220,0,.18),transparent 65%),
+linear-gradient(rgba(255,0,200,.35) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,240,255,.35) 1px,transparent 1px);
+background-size:auto,auto,auto,52px 52px,52px 52px;opacity:.75;animation:gridDrift 18s linear infinite}
+html[data-bg="cyber"] body::after{background:
+repeating-linear-gradient(0deg,rgba(0,240,255,.07) 0 2px,transparent 2px 5px),
+linear-gradient(180deg,transparent,rgba(255,0,200,.12),transparent);
+background-size:auto,100% 260px;background-repeat:repeat,no-repeat;
+animation:scanSweep 6s ease-in-out infinite alternate}
+html[data-bg="neon"] body::before{background:
+radial-gradient(520px 360px at 15% 10%,rgba(255,0,128,.30),transparent 65%),
+radial-gradient(520px 360px at 88% 85%,rgba(0,255,200,.26),transparent 65%),
+repeating-linear-gradient(115deg,rgba(255,0,200,.22) 0 2px,transparent 2px 34px),
+repeating-linear-gradient(25deg,rgba(0,240,255,.20) 0 2px,transparent 2px 34px);
+background-size:auto;opacity:.8;animation:neonPulse 5s ease-in-out infinite alternate}
+html[data-bg="neon"] body::after{background:
+repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.05) 3px 4px);animation:none}
+@keyframes neonPulse{from{filter:saturate(1)}to{filter:saturate(1.5) brightness(1.08)}}
+#bgSelect{padding:9px 10px;font:700 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+background:var(--panel);color:var(--brand);border:1px solid var(--brand);cursor:pointer}
+#bgSelect:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 .topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);
 transition:background-color .25s ease,border-color .25s ease}
 .card,.stepcard,.pill,.drop,.field input,pre,.stepcard .num,.stepcard h2,h1,.eyebrow{
@@ -451,7 +534,13 @@ font:13px/1.55 var(--mono)}
 <header class="topbar"><div class="topbar-in">
 <div class="brand">Zoho Webhook Mapper</div>
 <div class="top-actions"><span id="status" class="pill idle">idle</span>
-<button id="themeToggle" class="secondary" type="button" aria-label="Switch colour theme">Dark</button></div>
+<button id="themeToggle" class="secondary" type="button" aria-label="Switch colour theme">Dark</button>
+<select id="bgSelect" aria-label="Background style">
+<option value="grid">Grid HUD</option><option value="circuit">Circuit</option>
+<option value="stars">Starfield</option><option value="aurora">Aurora</option>
+<option value="hex">Hex mesh</option><option value="dots">Dot matrix</option>
+<option value="stripes">Stripes</option><option value="cyber">Cyberpunk</option>
+<option value="neon">Neon glitch</option></select></div>
 </div></header>
 <main>
 <div class="eyebrow">Automation · Zoho Forms</div><h1>Zoho Webhook<br>Mapper</h1>
@@ -526,6 +615,9 @@ $('themeToggle').onclick=()=>{const next=
   applyThemeLabel()},160);
  btn.addEventListener('animationend',()=>btn.classList.remove('flip'),{once:true})};
 applyThemeLabel();
+$('bgSelect').value=document.documentElement.dataset.bg||'grid';
+$('bgSelect').onchange=()=>{document.documentElement.dataset.bg=$('bgSelect').value;
+ try{localStorage.setItem('mapper-bg',$('bgSelect').value)}catch(e){}};
 let logOffset=0,state='idle',waitingFor='',selectedFile=null;
 async function api(path,opts){const r=await fetch(path,opts);let d={};try{d=await r.json()}catch(e){}
  if(!r.ok)throw new Error(d.error||('Request failed: '+r.status));return d}
