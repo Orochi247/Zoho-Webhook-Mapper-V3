@@ -133,6 +133,7 @@ text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
 .card{border:1px solid var(--line);background:var(--panel);padding:0}
 .progress{height:8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease}
+#savedBtn.armed{background:var(--accent);color:#fff;border-color:var(--accent)}
 .tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;border:1px solid var(--line);border-radius:50%;font-size:11px;color:var(--muted);cursor:help;vertical-align:middle}
 .tip:hover,.tip:focus{color:var(--accent);border-color:var(--accent);outline:none}
 .tip .tipbox{position:absolute;left:22px;bottom:50%;transform:translateY(50%);width:270px;padding:10px 12px;background:var(--panel,#111827);color:var(--text);border:1px solid var(--line);font-size:12px;line-height:1.55;opacity:0;pointer-events:none;transition:opacity .18s ease;z-index:50;text-align:left}
@@ -451,6 +452,9 @@ $('bgSelect').onchange=()=>{document.documentElement.dataset.bg=$('bgSelect').va
  try{localStorage.setItem('mapper-bg',$('bgSelect').value)}catch(e){}};
 let logOffset=0,state='idle',waitingFor='',selectedFile=null;
 let rowsTotal=0,rowsOk=0,rowsFail=0;
+let savedArmed=false,savedArmTimer=null;
+function disarmSaved(){savedArmed=false;clearTimeout(savedArmTimer);
+ const b=$('savedBtn');b.textContent='Saved — close';b.classList.remove('armed')}
 function updateRowProgress(){const done=rowsOk+rowsFail;
  const pct=rowsTotal?Math.min(100,done/rowsTotal*100):0;
  $('rowProgressFill').style.width=pct+'%';
@@ -496,7 +500,8 @@ function setButtons(){const active=state==='running'||state==='waiting';
  $('startBtn').disabled=active;$('automapBtn').disabled=!active;
  $('savedBtn').disabled=!active;$('stopBtn').disabled=!active;
  $('automapBtn').classList.toggle('next',waitingFor==='Auto-Map Fields');
- $('savedBtn').classList.toggle('next',waitingFor==='manual Save');updateSteps()}
+ $('savedBtn').classList.toggle('next',waitingFor==='manual Save');
+ if(waitingFor!=='manual Save'&&savedArmed)disarmSaved();updateSteps()}
 async function poll(){try{const s=await api('/api/status');state=s.state;waitingFor=s.waiting_for||'';
  const pill=$('status');pill.textContent=state;pill.className='pill '+state;
  $('waiting').textContent=waitingFor?('Waiting: '+waitingFor):'';
@@ -520,7 +525,11 @@ $('startBtn').onclick=async()=>{$('message').textContent='';
  poll()}catch(e){$('message').textContent=e.message}};
 async function sendEnter(){try{$('message').textContent='';await api('/api/continue',{method:'POST'});poll()}
  catch(e){$('message').textContent=e.message}}
-$('automapBtn').onclick=sendEnter;$('savedBtn').onclick=sendEnter;
+$('automapBtn').onclick=sendEnter;
+$('savedBtn').onclick=()=>{if(!savedArmed){savedArmed=true;
+  const b=$('savedBtn');b.textContent='Saved on Zoho — confirm close?';b.classList.add('armed');
+  clearTimeout(savedArmTimer);savedArmTimer=setTimeout(disarmSaved,5000);return}
+ disarmSaved();sendEnter()};
 $('stopBtn').onclick=async()=>{try{await api('/api/stop',{method:'POST'});poll()}
  catch(e){$('message').textContent=e.message}};
 updateSteps();poll();setInterval(poll,500);
