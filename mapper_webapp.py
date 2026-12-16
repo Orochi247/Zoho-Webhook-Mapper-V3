@@ -212,7 +212,7 @@ main{max-width:980px;margin:0 auto;padding:44px 18px 56px}
 .eyebrow{display:flex;align-items:center;gap:10px;font:700 12px/1 var(--mono);
 letter-spacing:.18em;text-transform:uppercase;color:var(--brand)}
 .eyebrow:before{content:"";width:10px;height:10px;background:var(--brand);flex:none}
-h1{color:var(--navy);font-family:var(--display);font-weight:500;font-size:clamp(42px,7vw,72px);line-height:.95;
+h1{color:var(--navy);font-family:var(--display);font-weight:500;font-size:clamp(42px,7vw,65px);line-height:.95;
 letter-spacing:-.03em;text-transform:uppercase;margin:18px 0 0}
 html[data-theme="dark"] h1{color:var(--ink)}
 .sub{color:var(--muted);margin:18px 0 34px;max-width:700px;text-transform:uppercase;
@@ -454,7 +454,7 @@ font:13px/1.55 var(--mono)}
 <button id="themeToggle" class="secondary" type="button" aria-label="Switch colour theme">Dark</button></div>
 </div></header>
 <main>
-<div class="eyebrow">Local tool · Zoho Forms</div><h1>Zoho Webhook<br>Mapper</h1>
+<div class="eyebrow">Automation · Zoho Forms</div><h1>Zoho Webhook<br>Mapper</h1>
 <p class="sub">Follow the steps in order: paste the Integrate URL, add keys.json, start the mapper, click Auto-Map in Zoho, then come back here and continue. You still click Auto-Map and Save in Zoho yourself.</p>
 <div id="waiting"></div>
 <section class="card">
