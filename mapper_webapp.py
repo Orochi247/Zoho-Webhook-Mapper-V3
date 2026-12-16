@@ -245,6 +245,8 @@ letter-spacing:-.02em;text-transform:uppercase;margin:4px 0 8px}
 .stepcard.active .num{background:var(--accent);border-color:var(--accent);color:var(--onaccent);
 animation:numPulse 1.8s ease-in-out infinite}
 .stepcard.done{opacity:.9}
+/* Stop must never be dimmed by its step card */
+.stepcard:has(#stopBtn){opacity:1}
 .stepcard.done .num{background:var(--brand);border-color:var(--brand);color:#FFFFFF;
 animation:numPop .38s cubic-bezier(.2,1.6,.4,1)}
 @keyframes numPulse{0%,100%{box-shadow:0 0 0 0 rgba(242,101,34,.45)}
@@ -377,12 +379,12 @@ transform .18s cubic-bezier(.2,.9,.3,1.4),filter .18s ease,letter-spacing .18s e
 border-color .18s ease,opacity .18s ease}
 button.secondary:hover:not(:disabled){background-size:100% 100%;color:#FFFFFF;
 border-color:var(--sky);filter:drop-shadow(0 6px 14px rgba(11,95,165,.4))}
-button.danger{background-color:rgba(255,59,48,.22);color:#FF8A7A;border:1px solid #FF5A4E;opacity:1;
+button.danger{background-color:rgba(255,59,48,.12);color:#FF6B5E;border:1px solid #FF5A4E;opacity:1;
 cursor:pointer;filter:drop-shadow(0 0 10px rgba(255,59,48,.55));
 isolation:isolate;
 transition:transform .18s ease,
 filter .18s ease,letter-spacing .18s ease,opacity .18s ease}
-button.danger::before{content:"";position:absolute;inset:0;z-index:1;background:#FF3B30;
+button.danger::before{content:"";position:absolute;inset:0;z-index:1;background:#E0231A;
 transform:scaleX(0);transform-origin:left center;pointer-events:none;
 transition:transform .32s cubic-bezier(.65,0,.25,1)}
 button.danger:hover::before{transform:scaleX(1)}
@@ -391,15 +393,14 @@ button.danger::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width
 pointer-events:none;transform:skewX(-22deg);
 background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
 transition:left .55s ease}
-button.danger:hover{background-color:rgba(255,59,48,.22);color:#FFFFFF;letter-spacing:.13em;
-transform:translateY(-2px);filter:drop-shadow(0 8px 18px rgba(255,59,48,.85)) brightness(1.1)}
-button.danger:hover::after{left:125%}
-button.danger:active{transform:translateY(0) scale(.96)}
+button.danger:hover{background-color:rgba(255,59,48,.12);color:#FFFFFF;
+filter:drop-shadow(0 8px 18px rgba(255,59,48,.85))}
+button.danger::after{display:none}
+button.danger:active{transform:scale(1.07)}
 /* while mapping (enabled): pulsing red glow, stronger on hover */
 button.danger:not(:disabled){animation:stopGlow 1.4s ease-in-out infinite}
-button.danger:not(:disabled):hover{animation:none;background-color:rgba(255,59,48,.22);
-transform:translateY(-2px) scale(1.04);
-filter:drop-shadow(0 0 22px rgba(255,59,48,1)) drop-shadow(0 8px 18px rgba(255,59,48,.8)) brightness(1.15)}
+button.danger:not(:disabled):hover{animation:none;background-color:rgba(255,59,48,.12);
+filter:drop-shadow(0 0 22px rgba(255,59,48,1)) drop-shadow(0 8px 18px rgba(255,59,48,.8))}
 @keyframes stopGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,59,48,.55))}
 50%{filter:drop-shadow(0 0 18px rgba(255,59,48,.95)) brightness(1.08)}}
 button.danger:disabled{opacity:1;cursor:pointer}
