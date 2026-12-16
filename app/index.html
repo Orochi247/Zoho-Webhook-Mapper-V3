@@ -133,6 +133,10 @@ text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
 .card{border:1px solid var(--line);background:var(--panel);padding:0}
 .progress{height:8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease}
+.tip{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-left:6px;border:1px solid var(--line);border-radius:50%;font-size:11px;color:var(--muted);cursor:help;vertical-align:middle}
+.tip:hover,.tip:focus{color:var(--accent);border-color:var(--accent);outline:none}
+.tip .tipbox{position:absolute;left:22px;bottom:50%;transform:translateY(50%);width:270px;padding:10px 12px;background:var(--panel,#111827);color:var(--text);border:1px solid var(--line);font-size:12px;line-height:1.55;opacity:0;pointer-events:none;transition:opacity .18s ease;z-index:50;text-align:left}
+.tip:hover .tipbox,.tip:focus .tipbox{opacity:1}
 .rowprogress{margin:12px 0 4px}
 .rowprogress .track{height:10px;border:1px solid var(--line);background:var(--bg);overflow:hidden}
 .rowprogress .fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2,var(--accent)),var(--accent));transition:width .35s ease}
@@ -244,6 +248,8 @@ details{margin-top:20px;border-top:1px solid var(--line);padding-top:14px}
 summary{cursor:pointer;font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:.12em}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .check{display:flex;align-items:center;gap:9px;margin-top:16px;font-weight:700}
+.checkrow{display:flex;align-items:center}
+.checkrow .tip{margin-top:16px}
 input[type=checkbox]{appearance:none;-webkit-appearance:none;width:19px;height:19px;flex:none;
 margin:0;border:2px solid var(--brand);background-color:transparent;cursor:pointer;position:relative;
 background-image:linear-gradient(var(--accent),var(--accent));
@@ -396,7 +402,7 @@ font:13px/1.55 var(--mono)}
 <details><summary>Advanced</summary><div class="grid">
 <div><label for="start">Start row</label><input id="start" type="number" min="0" step="1" placeholder="0"></div>
 <div><label for="limit">Row limit</label><input id="limit" type="number" min="1" step="1" placeholder="All rows"></div></div>
-<label class="check"><input id="nostandard" type="checkbox"> No standard fields</label></details>
+<div class="checkrow"><label class="check"><input id="nostandard" type="checkbox"> No standard fields</label><span class="tip" tabindex="0" aria-label="What are standard fields?">?<span class="tipbox">Standard fields are added automatically around your keys.json rows — <b>top:</b> Property Type, Address; <b>bottom:</b> task_id, FormID, UniqueID, Date_Created, env, added_time, ip_address, house_id, live_key. Tick this only if your keys file already contains them or you don't want them added.</span></span></div></details>
 </div></div>
 
 <div class="stepcard" id="stepAutomap"><div class="num">4</div><div>
