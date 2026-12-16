@@ -133,6 +133,10 @@ text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
 .card{border:1px solid var(--line);background:var(--panel);padding:0}
 .progress{height:8px;border-bottom:1px solid var(--line);background:var(--bg)}
 .progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .5s ease}
+.rowprogress{margin:12px 0 4px}
+.rowprogress .track{height:10px;border:1px solid var(--line);background:var(--bg);overflow:hidden}
+.rowprogress .fill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2,var(--accent)),var(--accent));transition:width .35s ease}
+.rowprogress .rlabel{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);margin-top:6px;letter-spacing:.04em}
 .flow{display:flex;flex-direction:column}
 .stepcard{display:grid;grid-template-columns:64px 1fr;gap:20px;padding:26px;
 border-bottom:1px solid var(--line);opacity:.55;position:relative}
@@ -409,6 +413,8 @@ font:13px/1.55 var(--mono)}
 <div class="stepcard" id="stepReview"><div class="num">6</div><div>
 <h2>Review, then Save in Zoho</h2>
 <p class="how">When the log says it is done, check the rows in Zoho and click <b>Save</b> there yourself. Then close the run here.</p>
+<div class="rowprogress"><div class="track"><i class="fill" id="rowProgressFill"></i></div>
+<div class="rlabel" id="rowProgressLabel">Rows mapped: 0 / 0</div></div>
 <div class="actions">
 <button id="savedBtn" class="secondary big" disabled>Saved — close</button>
 <button id="stopBtn" class="danger" disabled><span>Stop</span></button></div>
@@ -438,6 +444,17 @@ $('bgSelect').value=document.documentElement.dataset.bg||'grid';
 $('bgSelect').onchange=()=>{document.documentElement.dataset.bg=$('bgSelect').value;
  try{localStorage.setItem('mapper-bg',$('bgSelect').value)}catch(e){}};
 let logOffset=0,state='idle',waitingFor='',selectedFile=null;
+let rowsTotal=0,rowsOk=0,rowsFail=0;
+function updateRowProgress(){const done=rowsOk+rowsFail;
+ const pct=rowsTotal?Math.min(100,done/rowsTotal*100):0;
+ $('rowProgressFill').style.width=pct+'%';
+ $('rowProgressLabel').textContent='Rows mapped: '+done+' / '+rowsTotal+
+  (rowsTotal?' ('+Math.round(pct)+'%)':'')+(rowsFail?' · '+rowsFail+' failed':'')}
+function scanLogProgress(text){const m=text.match(/pairs to place: (\d+)/);
+ if(m)rowsTotal=parseInt(m[1],10);
+ rowsOk+=(text.match(/\[ok\]/g)||[]).length;
+ rowsFail+=(text.match(/\[FAIL\]/g)||[]).length;
+ updateRowProgress()}
 async function api(path,opts){const r=await fetch(path,opts);let d={};try{d=await r.json()}catch(e){}
  if(!r.ok)throw new Error(d.error||('Request failed: '+r.status));return d}
 function updateSteps(){const hasUrl=!!$('url').value.trim(),hasKeys=!!selectedFile;
@@ -479,8 +496,8 @@ async function poll(){try{const s=await api('/api/status');state=s.state;waiting
  $('waiting').textContent=waitingFor?('Waiting: '+waitingFor):'';
  if(s.message)$('message').textContent=s.message;
  const l=await api('/api/log?offset='+logOffset);
- if(l.reset){$('log').textContent='';logOffset=0}
- if(l.text){$('log').textContent+=l.text;logOffset=l.next_offset;
+ if(l.reset){$('log').textContent='';logOffset=0;rowsTotal=rowsOk=rowsFail=0;updateRowProgress()}
+ if(l.text){$('log').textContent+=l.text;logOffset=l.next_offset;scanLogProgress(l.text);
   if($('autoscroll').checked)$('log').scrollTop=$('log').scrollHeight}
  $('downloads').innerHTML=s.downloads.length?
   'Downloads: '+s.downloads.map(n=>`<a href="/download/${n}">${n}</a>`).join(' &nbsp; '):'';
@@ -490,7 +507,7 @@ $('startBtn').onclick=async()=>{$('message').textContent='';
   $('message').textContent='Step 1: paste the Zoho Integrate URL.';$('url').focus();return}
  if(!selectedFile){$('drop').classList.add('invalid');
   $('message').textContent='Step 2: add a keys.json file.';return}
- try{const text=await selectedFile.text();logOffset=0;$('log').textContent='';
+ try{const text=await selectedFile.text();logOffset=0;$('log').textContent='';rowsTotal=rowsOk=rowsFail=0;updateRowProgress();
  await api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({url:$('url').value.trim(),keys_name:selectedFile.name,keys_text:text,
  start:$('start').value,limit:$('limit').value,no_standard:$('nostandard').checked})});
