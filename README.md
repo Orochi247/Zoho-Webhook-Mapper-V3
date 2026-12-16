@@ -7,7 +7,7 @@ Zoho Webhook Mapper V3 is a small local webapp for Windows that rewrites both si
 You need only:
 
 - Windows with Google Chrome installed
-- **[Direct Download standard 64-bit Python 3.13](https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe)** Or from **[python.org](https://www.python.org/downloads/release/python-31317/)** — choose **Windows installer (64-bit)** on that page (standard 3.12 or 3.11 also works)
+- **[Download standard 64-bit Python 3.13](https://www.python.org/downloads/release/python-31317/)** from python.org — choose **Windows installer (64-bit)** on that page (standard 3.12 or 3.11 also works)
 
 Do not use a free-threaded Python build such as `python3.14t.exe`. Playwright can import on that build but crashes when its driver starts.
 
@@ -53,7 +53,8 @@ START_HERE.bat diagnose
 | --- | --- |
 | `START_HERE.bat` | The only launcher. Checks GitHub for updates, selects standard Python, sets up/repairs Playwright if needed, starts the webapp, and runs full diagnosis with `START_HERE.bat diagnose`. |
 | `VERSION` | Current app version. Bump this when publishing a fix so teammates are offered the update on next start. |
-| `mapper_webapp.py` | The local web page and server. Accepts the Integrate URL and keys file, runs the mapper, shows the live log, and provides setup/diagnosis helper modes for `START_HERE.bat`. |
+| `index.html` | The web page design (HTML/CSS/JS). Edit this for design changes; refresh the browser to see them, no restart needed. Keep the element `id`s unchanged, the script depends on them. |
+| `mapper_webapp.py` | The local server. Serves `index.html`, accepts the Integrate URL and keys file, runs the mapper, shows the live log, and provides setup/diagnosis helper modes for `START_HERE.bat`. |
 | `webhook_mapper.py` | The core mapper. Opens Zoho in Chrome with Playwright and rewrites webhook rows in keys-file order. |
 | `requirements.txt` | Python dependency list. It contains Playwright only; `START_HERE.bat` installs it when needed. |
 | `examples/keys.example.json` | A tiny example keys file showing the expected format. |
