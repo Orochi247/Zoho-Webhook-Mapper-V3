@@ -377,20 +377,32 @@ transform .18s cubic-bezier(.2,.9,.3,1.4),filter .18s ease,letter-spacing .18s e
 border-color .18s ease,opacity .18s ease}
 button.secondary:hover:not(:disabled){background-size:100% 100%;color:#FFFFFF;
 border-color:var(--sky);filter:drop-shadow(0 6px 14px rgba(11,95,165,.4))}
-button.danger{background:#E0231A;color:#FFFFFF;border:1px solid #FF6B5E;opacity:1;
-filter:drop-shadow(0 0 10px rgba(255,59,48,.55));
-transition:background-color .18s ease,transform .18s ease,filter .18s ease,
-letter-spacing .18s ease,opacity .18s ease}
-button.danger:hover{background:#FF3B30;color:#FFFFFF;letter-spacing:.13em;
-transform:translateY(-2px);filter:drop-shadow(0 8px 18px rgba(255,59,48,.8)) brightness(1.12)}
+button.danger{background-color:rgba(255,59,48,.22);color:#FF8A7A;border:1px solid #FF5A4E;opacity:1;
+cursor:pointer;filter:drop-shadow(0 0 10px rgba(255,59,48,.55));
+isolation:isolate;
+transition:transform .18s ease,
+filter .18s ease,letter-spacing .18s ease,opacity .18s ease}
+button.danger::before{content:"";position:absolute;inset:0;z-index:1;background:#FF3B30;
+transform:scaleX(0);transform-origin:left center;pointer-events:none;
+transition:transform .32s cubic-bezier(.65,0,.25,1)}
+button.danger:hover::before{transform:scaleX(1)}
+button.danger span{position:relative;z-index:2}
+button.danger::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;z-index:3;
+pointer-events:none;transform:skewX(-22deg);
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent);
+transition:left .55s ease}
+button.danger:hover{background-color:rgba(255,59,48,.22);color:#FFFFFF;letter-spacing:.13em;
+transform:translateY(-2px);filter:drop-shadow(0 8px 18px rgba(255,59,48,.85)) brightness(1.1)}
+button.danger:hover::after{left:125%}
+button.danger:active{transform:translateY(0) scale(.96)}
 /* while mapping (enabled): pulsing red glow, stronger on hover */
 button.danger:not(:disabled){animation:stopGlow 1.4s ease-in-out infinite}
-button.danger:not(:disabled):hover{animation:none;background:#FF4530;
+button.danger:not(:disabled):hover{animation:none;background-color:rgba(255,59,48,.22);
 transform:translateY(-2px) scale(1.04);
-filter:drop-shadow(0 0 22px rgba(255,59,48,1)) drop-shadow(0 8px 18px rgba(255,59,48,.8)) brightness(1.18)}
+filter:drop-shadow(0 0 22px rgba(255,59,48,1)) drop-shadow(0 8px 18px rgba(255,59,48,.8)) brightness(1.15)}
 @keyframes stopGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,59,48,.55))}
 50%{filter:drop-shadow(0 0 18px rgba(255,59,48,.95)) brightness(1.08)}}
-button.danger:disabled{opacity:1;cursor:not-allowed}
+button.danger:disabled{opacity:1;cursor:pointer}
 button:disabled{opacity:.35;cursor:not-allowed}
 /* next action: pulsing glow + scanning line so the eye finds it */
 button.next{background:var(--accent);color:var(--onaccent);border-color:var(--accent);
@@ -490,7 +502,7 @@ font:13px/1.55 var(--mono)}
 <p class="how">When the log says it is done, check the rows in Zoho and click <b>Save</b> there yourself. Then close the run here.</p>
 <div class="actions">
 <button id="savedBtn" class="secondary big" disabled>Saved — close</button>
-<button id="stopBtn" class="danger" disabled>Stop</button></div>
+<button id="stopBtn" class="danger" disabled><span>Stop</span></button></div>
 </div></div>
 
 </div>
