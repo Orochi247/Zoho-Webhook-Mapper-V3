@@ -53,14 +53,14 @@ START_HERE.bat diagnose
 | --- | --- |
 | `START_HERE.bat` | The only launcher. Checks GitHub for updates, selects standard Python, sets up/repairs Playwright if needed, starts the webapp, and runs full diagnosis with `START_HERE.bat diagnose`. |
 | `VERSION` | Current app version. Bump this when publishing a fix so teammates are offered the update on next start. |
-| `index.html` | The web page design (HTML/CSS/JS). Edit this for design changes; refresh the browser to see them, no restart needed. Keep the element `id`s unchanged, the script depends on them. |
-| `mapper_webapp.py` | The local server. Serves `index.html`, accepts the Integrate URL and keys file, runs the mapper, shows the live log, and provides setup/diagnosis helper modes for `START_HERE.bat`. |
-| `webhook_mapper.py` | The core mapper. Opens Zoho in Chrome with Playwright and rewrites webhook rows in keys-file order. |
-| `requirements.txt` | Python dependency list. It contains Playwright only; `START_HERE.bat` installs it when needed. |
-| `examples/keys.example.json` | A tiny example keys file showing the expected format. |
-| `docs/HOW_IT_WORKS.md` | Plain-language explanation of the flow, standard fields, fast path, and row reports. |
-| `docs/TROUBLESHOOTING.md` | Fixes for Python, Playwright, greenlet, Chrome launch, and profile problems. |
-| `docs/GENERATE_KEYS_PROMPT.md` | Copy-paste 3-step AI prompt pack for generating a `keys.json` file from MLS PDFs and the Zoho builder print. |
+| `app/index.html` | The web page design (HTML/CSS/JS). Edit this for design changes; refresh the browser to see them, no restart needed. Keep the element `id`s unchanged, the script depends on them. |
+| `app/mapper_webapp.py` | The local server. Serves `index.html`, accepts the Integrate URL and keys file, runs the mapper, shows the live log, and provides setup/diagnosis helper modes for `START_HERE.bat`. |
+| `app/webhook_mapper.py` | The core mapper. Opens Zoho in Chrome with Playwright and rewrites webhook rows in keys-file order. |
+| `app/requirements.txt` | Python dependency list. It contains Playwright only; `START_HERE.bat` installs it when needed. |
+| `app/examples/keys.example.json` | A tiny example keys file showing the expected format. |
+| `app/docs/HOW_IT_WORKS.md` | Plain-language explanation of the flow, standard fields, fast path, and row reports. |
+| `app/docs/TROUBLESHOOTING.md` | Fixes for Python, Playwright, greenlet, Chrome launch, and profile problems. |
+| `app/docs/GENERATE_KEYS_PROMPT.md` | Copy-paste 3-step AI prompt pack for generating a `keys.json` file from MLS PDFs and the Zoho builder print. |
 
 ## `keys.json` format
 
@@ -83,10 +83,10 @@ The simplest format is a JSON list. Each item maps one webhook Parameter Name to
 ]
 ```
 
-Row order in the file becomes row order in the Zoho webhook. Use the exact Zoho builder label for `zoho_label`, including its spelling. See [`examples/keys.example.json`](examples/keys.example.json) for a ready-to-open example.
+Row order in the file becomes row order in the Zoho webhook. Use the exact Zoho builder label for `zoho_label`, including its spelling. See [`app/examples/keys.example.json`](app/examples/keys.example.json) for a ready-to-open example.
 
 ## More help
 
-- [How it works](docs/HOW_IT_WORKS.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Generate a keys.json file with an AI chat](docs/GENERATE_KEYS_PROMPT.md)
+- [How it works](app/docs/HOW_IT_WORKS.md)
+- [Troubleshooting](app/docs/TROUBLESHOOTING.md)
+- [Generate a keys.json file with an AI chat](app/docs/GENERATE_KEYS_PROMPT.md)

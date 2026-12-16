@@ -3,6 +3,12 @@ setlocal
 cd /d "%~dp0"
 title Zoho Webhook Mapper
 
+rem Keep the folder clean: only START_HERE.bat stays visible.
+attrib +h app >nul 2>nul
+attrib +h mapper_webapp.py VERSION README.md .gitignore >nul 2>nul
+attrib +h zoho_profile runs update_backup >nul 2>nul
+attrib +h failed_rows.txt extra_rows.txt >nul 2>nul
+
 rem One launcher for everything: select standard Python, set up/repair
 rem Playwright only if needed, diagnose on request, then start the webapp.
 rem Playwright crashes on free-threaded Python (python3.14t.exe), so those
@@ -56,7 +62,7 @@ if "%MODE%"=="diagnose" goto :diagnose
 rem Auto-update: check GitHub for a newer VERSION and offer to install.
 rem Offline or declined simply continues. Set MAPPER_NO_UPDATE=1 to skip.
 if not "%MAPPER_NO_UPDATE%"=="1" (
-    %PYCMD% -u mapper_webapp.py --check-update
+    %PYCMD% -u app\mapper_webapp.py --check-update
     if exist START_HERE.bat.new (
         echo Applying launcher update and restarting...
         copy /y START_HERE.bat.new START_HERE.bat >nul
@@ -69,7 +75,7 @@ if not "%MAPPER_NO_UPDATE%"=="1" (
 
 rem Fast setup check: installs/repairs greenlet + playwright only if the
 rem Playwright import is missing or broken.
-%PYCMD% -u mapper_webapp.py --setup
+%PYCMD% -u app\mapper_webapp.py --setup
 if errorlevel 1 (
     echo.
     echo Setup did not finish. Share this whole window output.
@@ -79,7 +85,7 @@ if errorlevel 1 (
 
 echo.
 echo Starting Zoho Webhook Mapper...
-%PYCMD% mapper_webapp.py
+%PYCMD% app\mapper_webapp.py
 
 echo.
 echo Webapp stopped. If an error is shown above, keep this window open
@@ -92,7 +98,7 @@ echo Running setup check plus full Playwright / Chrome diagnosis.
 echo A Chrome window may open briefly with a fresh temporary profile.
 echo Your zoho_profile folder is not touched.
 echo.
-%PYCMD% -u mapper_webapp.py --diagnose
+%PYCMD% -u app\mapper_webapp.py --diagnose
 set "DIAG_EXIT=%errorlevel%"
 echo.
 if "%DIAG_EXIT%"=="0" (

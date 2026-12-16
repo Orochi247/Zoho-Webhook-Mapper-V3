@@ -1,0 +1,4 @@
+# Use standard 64-bit Python 3.13 (not a free-threaded build).
+# The mapper uses installed Google Chrome, so no Playwright Chromium
+# download is required.
+playwright

@@ -1,0 +1,22 @@
+[
+  {
+    "parameter_name": "Contract_Information_List_Price",
+    "zoho_label": "List Price"
+  },
+  {
+    "parameter_name": "Contract_Information_List_Date",
+    "zoho_label": "List Date"
+  },
+  {
+    "parameter_name": "Contract_Information_Listing_Term",
+    "zoho_label": "Listing Term"
+  },
+  {
+    "parameter_name": "Contract_Information_Plan_End_Date",
+    "zoho_label": "Plan End Date"
+  },
+  {
+    "parameter_name": "Address_Information_County",
+    "zoho_label": "County"
+  }
+]
