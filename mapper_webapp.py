@@ -377,13 +377,15 @@ transform .18s cubic-bezier(.2,.9,.3,1.4),filter .18s ease,letter-spacing .18s e
 border-color .18s ease,opacity .18s ease}
 button.secondary:hover:not(:disabled){background-size:100% 100%;color:#FFFFFF;
 border-color:var(--sky);filter:drop-shadow(0 6px 14px rgba(11,95,165,.4))}
-button.danger{background-color:transparent;color:var(--danger);border:1px solid var(--danger);
+button.danger{background-color:rgba(200,30,30,.14);color:var(--danger);
+border:1px solid var(--danger);opacity:1;
 background-image:linear-gradient(var(--danger),var(--danger));
 background-repeat:no-repeat;background-position:left center;background-size:0% 100%;
 transition:background-size .32s cubic-bezier(.65,0,.25,1),color .22s ease,
 transform .18s ease,filter .18s ease,letter-spacing .18s ease,opacity .18s ease}
-button.danger:hover:not(:disabled){background-size:100% 100%;color:#fff;
-filter:drop-shadow(0 6px 14px rgba(200,30,30,.4))}
+button.danger:hover{background-size:100% 100%;color:#fff;letter-spacing:.13em;
+transform:translateY(-2px);filter:drop-shadow(0 6px 14px rgba(200,30,30,.55))}
+button.danger:disabled{opacity:1;cursor:not-allowed}
 button:disabled{opacity:.35;cursor:not-allowed}
 /* next action: pulsing glow + scanning line so the eye finds it */
 button.next{background:var(--accent);color:var(--onaccent);border-color:var(--accent);
