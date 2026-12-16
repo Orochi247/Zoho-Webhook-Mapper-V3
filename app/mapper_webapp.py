@@ -491,7 +491,7 @@ class RunManager:
     def continue_run(self):
         with self.lock:
             proc = self.proc
-            if proc is None or proc.poll() is not None:
+            if proc is None or proc.poll() is not None or self.state != "waiting":
                 raise ValueError("No mapper run is waiting.")
             self.continues_sent += 1
             self.state = "running"

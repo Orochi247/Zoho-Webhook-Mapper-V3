@@ -497,8 +497,10 @@ for(const ev of ['dragenter','dragover'])$('drop').addEventListener(ev,e=>{e.pre
 for(const ev of ['dragleave','drop'])$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('drag')});
 $('drop').addEventListener('drop',e=>setFile(e.dataTransfer.files[0]));
 function setButtons(){const active=state==='running'||state==='waiting';
- $('startBtn').disabled=active;$('automapBtn').disabled=!active;
- $('savedBtn').disabled=!active;$('stopBtn').disabled=!active;
+ $('startBtn').disabled=active;
+ $('automapBtn').disabled=waitingFor!=='Auto-Map Fields';
+ $('savedBtn').disabled=waitingFor!=='manual Save';
+ $('stopBtn').disabled=!active;
  $('automapBtn').classList.toggle('next',waitingFor==='Auto-Map Fields');
  $('savedBtn').classList.toggle('next',waitingFor==='manual Save');
  if(waitingFor!=='manual Save'&&savedArmed)disarmSaved();updateSteps()}
@@ -526,7 +528,7 @@ $('startBtn').onclick=async()=>{$('message').textContent='';
 async function sendEnter(){try{$('message').textContent='';await api('/api/continue',{method:'POST'});poll()}
  catch(e){$('message').textContent=e.message}}
 $('automapBtn').onclick=sendEnter;
-$('savedBtn').onclick=()=>{if(!savedArmed){savedArmed=true;
+$('savedBtn').onclick=()=>{if(waitingFor!=='manual Save')return;if(!savedArmed){savedArmed=true;
   const b=$('savedBtn');b.textContent='Saved on Zoho — confirm close?';b.classList.add('armed');
   clearTimeout(savedArmTimer);savedArmTimer=setTimeout(disarmSaved,5000);return}
  disarmSaved();sendEnter()};
