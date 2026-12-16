@@ -377,14 +377,19 @@ transform .18s cubic-bezier(.2,.9,.3,1.4),filter .18s ease,letter-spacing .18s e
 border-color .18s ease,opacity .18s ease}
 button.secondary:hover:not(:disabled){background-size:100% 100%;color:#FFFFFF;
 border-color:var(--sky);filter:drop-shadow(0 6px 14px rgba(11,95,165,.4))}
-button.danger{background-color:rgba(200,30,30,.14);color:var(--danger);
-border:1px solid var(--danger);opacity:1;
-background-image:linear-gradient(var(--danger),var(--danger));
-background-repeat:no-repeat;background-position:left center;background-size:0% 100%;
-transition:background-size .32s cubic-bezier(.65,0,.25,1),color .22s ease,
-transform .18s ease,filter .18s ease,letter-spacing .18s ease,opacity .18s ease}
-button.danger:hover{background-size:100% 100%;color:#fff;letter-spacing:.13em;
-transform:translateY(-2px);filter:drop-shadow(0 6px 14px rgba(200,30,30,.55))}
+button.danger{background:#E0231A;color:#FFFFFF;border:1px solid #FF6B5E;opacity:1;
+filter:drop-shadow(0 0 10px rgba(255,59,48,.55));
+transition:background-color .18s ease,transform .18s ease,filter .18s ease,
+letter-spacing .18s ease,opacity .18s ease}
+button.danger:hover{background:#FF3B30;color:#FFFFFF;letter-spacing:.13em;
+transform:translateY(-2px);filter:drop-shadow(0 8px 18px rgba(255,59,48,.8)) brightness(1.12)}
+/* while mapping (enabled): pulsing red glow, stronger on hover */
+button.danger:not(:disabled){animation:stopGlow 1.4s ease-in-out infinite}
+button.danger:not(:disabled):hover{animation:none;background:#FF4530;
+transform:translateY(-2px) scale(1.04);
+filter:drop-shadow(0 0 22px rgba(255,59,48,1)) drop-shadow(0 8px 18px rgba(255,59,48,.8)) brightness(1.18)}
+@keyframes stopGlow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,59,48,.55))}
+50%{filter:drop-shadow(0 0 18px rgba(255,59,48,.95)) brightness(1.08)}}
 button.danger:disabled{opacity:1;cursor:not-allowed}
 button:disabled{opacity:.35;cursor:not-allowed}
 /* next action: pulsing glow + scanning line so the eye finds it */
