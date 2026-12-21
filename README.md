@@ -60,7 +60,7 @@ START_HERE.bat diagnose
 | `app/examples/keys.example.json` | A tiny example keys file showing the expected format. |
 | `app/docs/HOW_IT_WORKS.md` | Plain-language explanation of the flow, standard fields, fast path, and row reports. |
 | `app/docs/TROUBLESHOOTING.md` | Fixes for Python, Playwright, greenlet, Chrome launch, and profile problems. |
-| `app/docs/GENERATE_KEYS_PROMPT.md` | Copy-paste 3-step AI prompt pack for generating a `keys.json` file from MLS PDFs and the Zoho builder print. |
+| `app/docs/GENERATE_KEYS_PROMPT.md` | Copy-paste single AI prompt for generating a `keys.json` file — paste once, then just drop each form's PDFs (MLS sheets + Zoho builder print) in one go. |
 
 ## `keys.json` format
 
