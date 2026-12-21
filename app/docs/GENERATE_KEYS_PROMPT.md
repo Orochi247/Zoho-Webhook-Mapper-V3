@@ -16,7 +16,9 @@ form, just drop all the PDFs in one go and the AI builds the keys file.
      test/profile copies if those are your source instead.
 4. For the next form in the same chat, just drop its PDFs. Do not paste
    the prompt again — the AI treats every new drop as a new form.
-5. If a PDF is scanned/image-only and the AI says it cannot read it,
+5. Use an AI chat that can create downloadable files — the JSON must
+   come back as a `keys.json` attachment, never pasted in a message.
+6. If a PDF is scanned/image-only and the AI says it cannot read it,
    stop: the output will be guesswork. Missing PDFs = wrong JSON.
 
 ## The prompt — paste once
@@ -85,24 +87,30 @@ Before you output, check yourself:
 - Rooms/Units follow rule 12 layout and naming exactly.
 
 OUTPUT FORMAT for every drop:
-1. A short summary first: files identified, matched pairs, total keys
+1. A short summary in chat: files identified, matched pairs, total keys
    rows, doc-only fields, not-used builder fields with reasons, and
    every judgement call flagged for my review. Apply nothing beyond
    the JSON until I approve a judgement call.
-2. Then ONLY the JSON array, like this — no explanation after it:
-[
-  {"parameter_name": "General_Information_County", "zoho_label": "County"},
-  {"parameter_name": "General_Information_List_Price", "zoho_label": "List Price"}
-]
-If the JSON is too long for one reply, give it in parts, section by
-section, and I will say "continue" — do not skip or summarise any field.
-3. After the JSON, one line only: "Drop the next form's PDFs whenever
+2. The JSON itself MUST be delivered as a downloadable file named
+   keys.json attached to your reply — use your file creation /
+   attachment feature. NEVER paste the JSON into the chat message,
+   not even in a code block, and never split it across messages:
+   copying it out of chat into an editor is exactly what I want to
+   avoid. The file contains ONLY the JSON array, valid JSON, like:
+   [{"parameter_name": "General_Information_County", "zoho_label": "County"},
+    {"parameter_name": "General_Information_List_Price", "zoho_label": "List Price"}]
+   Before attaching, verify the file parses as valid JSON and its
+   entry count matches the total in your summary.
+   If you truly cannot create or attach files in this chat, say so
+   BEFORE generating anything, so I can switch to a chat that can —
+   do not fall back to pasting the JSON in a message.
+3. End with one line only: "Drop the next form's PDFs whenever
    ready — no need to paste the prompt again."
 ```
 
 ## After you get the JSON
 
-1. Save it as `keys.json`.
+1. Download the attached `keys.json` file from the chat.
 2. In the webapp, test with a row limit of **5** first on a copy of the
    webhook before any full run.
 3. Spot-check the start, the listing trio, one radio group (for example
